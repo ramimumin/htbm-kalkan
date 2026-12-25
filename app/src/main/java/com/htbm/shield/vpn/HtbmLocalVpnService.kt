@@ -13,6 +13,7 @@ import android.os.ParcelFileDescriptor
 import androidx.core.app.NotificationCompat
 import com.htbm.shield.MainActivity
 import com.htbm.shield.R
+import com.htbm.shield.accessibility.ShortFormTarget
 import com.htbm.shield.data.ReminderCategory
 import com.htbm.shield.data.ShieldPreferences
 import com.htbm.shield.ui.InterventionActivity
@@ -190,12 +191,13 @@ class HtbmLocalVpnService : VpnService() {
 
                         BlockCategory.DISTRACTION_STREAMING -> {
                             prefs.incrementReelsBlockedCount()
+                            val strings = prefs.resolvedStrings()
                             runCatching {
                                 startActivity(
                                     InterventionActivity.createIntent(
                                         context = this,
                                         category = ReminderCategory.SHORT_FORM_TIME,
-                                        reasonLabel = "Boş Yayın Sitesi: ${query.queryName}"
+                                        reasonLabel = "${strings.shortFormLabel(ShortFormTarget.STREAMING_SITE)}: ${query.queryName}"
                                     )
                                 )
                             }

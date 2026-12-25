@@ -368,7 +368,15 @@ class ShieldPreferences(context: Context) {
     }
 
     var motivationStatement: String
-        get() = prefs.getString(KEY_MOTIVATION_STATEMENT, DEFAULT_MOTIVATION_TEXT) ?: DEFAULT_MOTIVATION_TEXT
+        get() {
+            val stored = prefs.getString(KEY_MOTIVATION_STATEMENT, null)?.trim()
+            if (!stored.isNullOrEmpty()) return stored
+            return when (appLanguage.resolveCode()) {
+                "ar" -> DEFAULT_MOTIVATION_TEXT_AR
+                "en" -> DEFAULT_MOTIVATION_TEXT_EN
+                else -> DEFAULT_MOTIVATION_TEXT
+            }
+        }
         set(value) = prefs.edit().putString(KEY_MOTIVATION_STATEMENT, value.trim()).apply()
 
     fun hasCustomMotivationStatement(): Boolean {
@@ -479,5 +487,9 @@ class ShieldPreferences(context: Context) {
         private const val KEY_MOTIVATION_COMPLETIONS = "motivation_completions"
         const val DEFAULT_MOTIVATION_TEXT =
             "Rabbimin rizasi ve kendi gelecegim icin haramdan uzak durmaya soz veriyorum"
+        const val DEFAULT_MOTIVATION_TEXT_EN =
+            "I promise myself for Allah's sake to stay away from haram and guard my future"
+        const val DEFAULT_MOTIVATION_TEXT_AR =
+            "أعاهد الله على ترك الحرام وحفظ نفسي ومستقبلي"
     }
 }

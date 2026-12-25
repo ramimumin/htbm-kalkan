@@ -458,8 +458,15 @@ private fun HtbmDashboardScreen() {
                 lockState = lockState,
                 selectedLanguage = appLanguage,
                 onSelectLanguage = { lang ->
+                    val oldDefault = prefs.motivationStatement
                     prefs.appLanguage = lang
                     appLanguage = lang
+                    if (!prefs.hasCustomMotivationStatement() || motivationInput == oldDefault) {
+                        motivationInput = prefs.motivationStatement
+                    }
+                    if (HtbmLocalVpnService.isRunning) {
+                        HtbmLocalVpnService.start(context)
+                    }
                 },
                 onOpenSetup = { selectedTabIndex = DashboardTab.LOCK.ordinal }
             )
@@ -1028,7 +1035,7 @@ private fun HeaderSection(
                 FilterChip(
                     selected = selectedLanguage == lang,
                     onClick = { onSelectLanguage(lang) },
-                    label = { Text(lang.pillLabel, style = MaterialTheme.typography.labelMedium) }
+                    label = { Text(lang.pillLabelFor(strings.langCode), style = MaterialTheme.typography.labelMedium) }
                 )
             }
         }

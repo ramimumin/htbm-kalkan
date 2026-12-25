@@ -12,6 +12,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.htbm.shield.data.ShieldPreferences
 
 /**
  * Displays a calm, light Accessibility overlay banner when HTBM intercepts Reels/Shorts/+18 content.
@@ -25,9 +26,10 @@ class ShieldOverlayManager(private val context: Context) {
     private var dismissRunnable: Runnable? = null
 
     fun showBlockedBanner(target: ShortFormTarget) {
+        val strings = ShieldPreferences(context).resolvedStrings()
         showBlockedBanner(
-            titleText = "Odak Korundu",
-            bodyText = "${target.labelTr} akışı nazikçe kapatıldı.\nVaktin senin elinde."
+            titleText = strings.overlayFocusTitle,
+            bodyText = strings.overlayFocusBodyFmt.format(strings.shortFormLabel(target))
         )
     }
 

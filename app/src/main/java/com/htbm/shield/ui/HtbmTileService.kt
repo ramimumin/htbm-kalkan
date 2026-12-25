@@ -7,6 +7,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.htbm.shield.MainActivity
+import com.htbm.shield.data.ShieldPreferences
 
 /**
  * Quick Settings tile allowing the user to reopen HTBM even when the launcher icon is hidden.
@@ -15,9 +16,14 @@ class HtbmTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
+        val langCode = ShieldPreferences(this).appLanguage.resolveCode()
         qsTile?.apply {
             state = Tile.STATE_ACTIVE
-            label = "HTBM Kalkan"
+            label = when (langCode) {
+                "ar" -> "درع HTBM"
+                "en" -> "HTBM Shield"
+                else -> "HTBM Kalkan"
+            }
             updateTile()
         }
     }

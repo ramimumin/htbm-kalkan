@@ -13,6 +13,15 @@ enum class AppLanguage(val code: String, val pillLabel: String) {
     EN("en", "EN"),
     AR("ar", "عربي");
 
+    fun pillLabelFor(langCode: String): String = when (this) {
+        SYSTEM -> when (langCode) {
+            "ar" -> "تلقائي"
+            "en" -> "Auto"
+            else -> "Oto"
+        }
+        else -> pillLabel
+    }
+
     fun resolveCode(systemLanguage: String = Locale.getDefault().language): String {
         return when (this) {
             SYSTEM -> when (systemLanguage.lowercase(Locale.ROOT)) {
@@ -792,7 +801,7 @@ data class AppStrings(
             chipNsfwSearch = "درع بحث +18",
             chipAltBrowsers = "المتصفحات البديلة",
             grayscaleTitle = "تدرج الرمادي في التواصل الاجتماعي",
-            grayscaleReadyDesc = "يتحول الشاشة للأبيض والأسود عند فتح إنستغرام ويوتيوب وX وريديت",
+            grayscaleReadyDesc = "تتحول الشاشة للأبيض والأسود عند فتح إنستغرام ويوتيوب وX وريديت",
             grayscaleNeedsAdbDesc = "يتطلب إذن ADB لمرة واحدة (يقلل الجاذبية الإدمانية)",
             settingsGuardTitle = "حماية الإعدادات من العبث",
             settingsGuardDesc = "يمنع إيقاف إمكانية الوصول أو حذف التطبيق أثناء القفل",
