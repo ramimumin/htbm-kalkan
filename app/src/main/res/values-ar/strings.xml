@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">درع HTBM</string>
+    <string name="share_ban_label">حظر عبر HTBM</string>
+    <string name="device_admin_description">مطلوب لمنع إزالة أو تعطيل درع ضبط النفس أثناء تفعيل القفل.</string>
+    <string name="accessibility_service_label">درع HTBM للريلز والشورتس والإعدادات</string>
+    <string name="accessibility_service_description">يكتشف ويوقف الريلز والشورتس والمحتوى الإدماني، ويحمي إعدادات الدرع أثناء القفل.</string>
+</resources>

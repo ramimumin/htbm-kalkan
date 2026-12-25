@@ -1,0 +1,23 @@
+# Gradle & Android Studio
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+
+# Secret Signing Keystore (ASLA internete/GitHub'a yuklemeyin!)
+keystore/
+*.jks
+*.keystore
+keystore.properties
+
+# Generated release distribution artifacts
+dist/
+qr-provisioning.json
+
+# OS files
+.DS_Store
+Thumbs.db

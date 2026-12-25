@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HTBM Kalkan</string>
+    <string name="share_ban_label">HTBM ile Yasakla</string>
+    <string name="device_admin_description">Uygulamanın öz-kontrol kilidi aktifken silinmesini ve kapatılmasını engellemek için gereklidir.</string>
+    <string name="accessibility_service_label">HTBM Reels/Shorts ve Ayarlar Kalkanı</string>
+    <string name="accessibility_service_description">Reels, Shorts ve bağımlılık oluşturan dikey video akışlarını algılayıp durdurur; kilit aktifken ayarların kurcalanmasını engeller.</string>
+</resources>

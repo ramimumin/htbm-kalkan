@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HTBM Shield</string>
+    <string name="share_ban_label">Block with HTBM</string>
+    <string name="device_admin_description">Required to prevent uninstalling or disabling the self-control shield while a lock is active.</string>
+    <string name="accessibility_service_label">HTBM Reels/Shorts &amp; Settings Shield</string>
+    <string name="accessibility_service_description">Detects and stops Reels, Shorts, and addictive feeds, and keeps shield settings safe while locked.</string>
+</resources>
