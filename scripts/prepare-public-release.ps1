@@ -45,7 +45,7 @@ $certOutput = if (Test-Path $apksigner) {
 }
 
 # 3. Copy key documentation files
-foreach ($doc in @("README.md", "KURULUM_REHBERI.md", "PRIVACY.md", "SECURITY.md", "CHANGELOG.md")) {
+foreach ($doc in @("README.md", "KURULUM_REHBERI.md", "PRIVACY.md", "SECURITY.md", "CHANGELOG.md", "DISCLAIMER.md", "LICENSE")) {
     $srcDoc = Join-Path $projectRoot $doc
     if (Test-Path $srcDoc) {
         Copy-Item -Path $srcDoc -Destination (Join-Path $distDir $doc) -Force
@@ -93,6 +93,7 @@ Reels, Shorts, +18 icerik, bos canli yayinlar (Kick/Twitch vb.) ve bagimlilik ya
 - 1 saatte 3 +18 denemesinde 1 saat tarayici kilidi + ayni gun 2. kilitte 5x zorunlu motivasyon yazisi
 - Kur'an ayetleri (Nur 30-31, Zumer 53, Hud 114, Asr vb.) ve hadislerle manevi hatirlaticilar
 - Turkce, Ingilizce ve Arapca (RTL) tam arayuz destegi
+- Telefonda uygulanacak kilitler icin acik on riza onayi (ilk acilista zorunlu onay)
 - Yasakli kanallar, yasakli oyunlar/siteler ve Play Store indirme kilidi ("Paylas > HTBM ile Yasakla")
 - Bilgisayar gerekmez (4 adimli kurulum rehberi uygulamanin icinde hazir)
 
@@ -102,6 +103,7 @@ Indirme ve Guvenilirlik:
 - Acik Kaynak Kod: https://github.com/$RepoSlug
 - SHA-256: $apkHash
 - VirusTotal Kontrolu: https://www.virustotal.com/gui/file/$apkHash
+- Yasal Uyari & Sorumluluk Reddi: Yazilim MIT Lisansi ile "oldugu gibi" sunulur; yalnizca kullanicinin kendi riza ve sorumluluguyla kendi cihazinda kullanimi icindir. Gelistirici hicbir yasal/teknik sorumluluk tasimaz (DISCLAIMER.md).
 - Geri Bildirim & Oneri: Uygulama icinden "Geri Bildirim" butonunu veya https://github.com/$RepoSlug/issues sayfasini kullanabilirsiniz.
 "@
 $shareMessage | Set-Content -Path (Join-Path $distDir "PAYLASIM_METNI.txt") -Encoding UTF8

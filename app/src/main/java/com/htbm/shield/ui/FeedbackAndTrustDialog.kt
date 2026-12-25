@@ -170,6 +170,43 @@ fun FeedbackAndTrustDialog(
                     }
                 }
 
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBEB)),
+                    border = BorderStroke(1.dp, Color(0xFFFDE68A)),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = trEnAr(
+                                "Sorumluluk Reddi ve Yasal Şartlar",
+                                "Legal Disclaimer & No-Liability Notice",
+                                "إخلاء المسؤولية والشروط القانونية"
+                            ),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF92400E)
+                        )
+                        Text(
+                            text = trEnAr(
+                                "• Yazılım MIT Lisansı ile 'olduğu gibi' ve ücretsiz sunulur; %100 engelleme garantisi verilmez.\n" +
+                                    "• Yalnızca kendi cihazınızda gönüllü öz-kontrol için kullanın; başkasının cihazına izinsiz kurmak yasaktır.\n" +
+                                    "• Şahit PIN unutulması, bekleme kilidi, Device Owner sıfırlama gereksinimi veya yanlış engellemelerden doğan hiçbir teknik/hukuki sorumluluk geliştiriciye ait değildir.",
+                                "• Provided 'AS IS' free of charge under the MIT License with no warranty of 100% blocking.\n" +
+                                    "• Install only on your own device with consent; unauthorized installation on others' devices is strictly prohibited.\n" +
+                                    "• Developer bears zero liability for forgotten Witness PINs, lockouts, Device Owner resets, or any missed/unintended blocks.",
+                                "• يُقدَّم التطبيق مجاناً 'كما هو' بموجب رخصة MIT دون ضمان الحجب بنسبة 100%.\n" +
+                                    "• يُستخدم على جهازك الشخصي برضاك فقط؛ ويُمنع تثبيته على أجهزة الآخرين دون إذن.\n" +
+                                    "• لا يتحمل المطوّر أي مسؤولية قانونية أو تقنية عن نسيان الرمز أو الأقفال أو فقدان البيانات."
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color(0xFF78350F)
+                        )
+                    }
+                }
+
                 Text(
                     text = trEnAr("Geri Bildirim Türü:", "Feedback Category:", "نوع الملاحظة:"),
                     style = MaterialTheme.typography.labelLarge,

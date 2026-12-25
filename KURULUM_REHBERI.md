@@ -31,5 +31,6 @@ Yalnızca Güvenli Mod, USB Hata Ayıklama ve sistem Kaldır butonunu OS seviyes
 
 ---
 
-## 3. Paylaşım Öncesi Kontrol
+## 3. Paylaşım Öncesi Kontrol ve Yasal Uyarı
+- Yalnızca kendi cihazınızda (veya yasal velisi olduğunuz çocuğun cihazında açık bilgilendirmeyle) kullanın. Kurulum öncesinde uygulama içindeki bilgilendirme ve rıza onayını okuyup kabul etmeniz gerekir. Tam metin için [DISCLAIMER.md](DISCLAIMER.md) dosyasına bakın.
 - [keystore/htbm-release.jks](keystore/htbm-release.jks) ve [keystore/keystore.properties](keystore/keystore.properties) dosyalarını mutlaka yedekleyin; sonraki güncellemeler aynı imzayla çıkarsa kimsenin serisi ve ayarları kaybolmaz.

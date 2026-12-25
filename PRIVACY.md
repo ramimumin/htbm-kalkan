@@ -18,3 +18,6 @@ HTBM Kalkan **hiçbir kişisel veriyi toplamaz, saklamaz ve dış sunuculara ile
 
 ## 3. Geri Bildirim Verileri
 Kullanıcı **Geri Bildirim** ekranından rapor oluşturduğunda hiçbir veri otomatik gönderilmez. Metin tamamen kullanıcının kontrolünde oluşturulur ve yalnızca kullanıcının seçtiği paylaşım kanalıyla (Telegram, E-posta, GitHub vb.) kullanıcı tarafından gönderilir.
+
+## 4. Yasal Uyarı ve Sorumluluk Reddi
+HTBM Kalkan [MIT Lisansı](LICENSE) ve [DISCLAIMER.md](DISCLAIMER.md) kapsamında **"olduğu gibi"** sunulur; yalnızca kullanıcının açık ön rızası ile kendi cihazında kullanılır. Geliştirici herhangi bir garanti vermez ve kullanımdan doğabilecek hiçbir hukuki veya teknik sorumluluk taşımaz.

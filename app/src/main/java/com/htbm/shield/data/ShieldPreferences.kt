@@ -67,6 +67,10 @@ class ShieldPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)
         set(value) = prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETED, value).apply()
 
+    var termsConsentAccepted: Boolean
+        get() = prefs.getBoolean(KEY_TERMS_CONSENT_ACCEPTED, false)
+        set(value) = prefs.edit().putBoolean(KEY_TERMS_CONSENT_ACCEPTED, value).apply()
+
     var appLanguage: AppLanguage
         get() {
             val raw = prefs.getString(KEY_APP_LANGUAGE, AppLanguage.SYSTEM.name)
@@ -459,6 +463,7 @@ class ShieldPreferences(context: Context) {
         private const val KEY_BLOCK_ALT_BROWSERS = "block_alt_browsers"
         private const val KEY_GRAYSCALE_SOCIAL = "grayscale_social"
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
+        private const val KEY_TERMS_CONSENT_ACCEPTED = "terms_consent_accepted"
         private const val KEY_APP_LANGUAGE = "app_language"
         private const val KEY_SETTINGS_GUARD = "settings_guard"
         private const val KEY_STRICT_LOCK = "strict_lock"

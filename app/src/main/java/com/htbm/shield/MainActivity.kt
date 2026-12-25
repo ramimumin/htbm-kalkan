@@ -96,6 +96,7 @@ import com.htbm.shield.ui.BlockedAppsCard
 import com.htbm.shield.ui.BlockedDomainsCard
 import com.htbm.shield.ui.CrisisPanicCard
 import com.htbm.shield.ui.FeedbackAndTrustDialog
+import com.htbm.shield.ui.InformedConsentDialog
 import com.htbm.shield.ui.InstalledAppsPickerDialog
 import com.htbm.shield.ui.InterventionActivity
 import com.htbm.shield.ui.SetupGuideDialog
@@ -244,7 +245,8 @@ private fun HtbmDashboardScreen() {
     var motivationInput by remember { mutableStateOf(prefs.motivationStatement) }
     var feedbackMessage by remember { mutableStateOf<String?>(null) }
     var showPinDialog by remember { mutableStateOf(false) }
-    var showSetupGuide by remember { mutableStateOf(!prefs.onboardingCompleted) }
+    var termsAccepted by remember { mutableStateOf(prefs.termsConsentAccepted) }
+    var showSetupGuide by remember { mutableStateOf(prefs.termsConsentAccepted && !prefs.onboardingCompleted) }
     var showFeedbackDialog by remember { mutableStateOf(false) }
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
@@ -319,6 +321,30 @@ private fun HtbmDashboardScreen() {
         LocalAppStrings provides strings,
         LocalLayoutDirection provides if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     ) {
+    if (!termsAccepted) {
+        InformedConsentDialog(
+            selectedLanguage = appLanguage,
+            onSelectLanguage = { lang ->
+                val oldDefault = prefs.motivationStatement
+                prefs.appLanguage = lang
+                appLanguage = lang
+                if (!prefs.hasCustomMotivationStatement() || motivationInput == oldDefault) {
+                    motivationInput = prefs.motivationStatement
+                }
+            },
+            onAccept = {
+                prefs.termsConsentAccepted = true
+                termsAccepted = true
+                if (!prefs.onboardingCompleted) {
+                    showSetupGuide = true
+                }
+            },
+            onDecline = {
+                (context as? android.app.Activity)?.finishAffinity()
+            }
+        )
+    }
+
     if (showSetupGuide) {
         SetupGuideDialog(
             isAccessibilityEnabled = status.isAccessibilityEnabled,
@@ -820,7 +846,9 @@ private fun HtbmDashboardScreen() {
                         onOpenWitnessPin = { showPinDialog = true },
                         onActivateStrictLock = {
                             val needsPin = lockState.lockMode != LockMode.COOLDOWN
-                            if (motivationInput.trim().length < PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH) {
+                            if (!prefs.termsConsentAccepted) {
+                                termsAccepted = false
+                            } else if (motivationInput.trim().length < PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH) {
                                 feedbackMessage = l(
                                     "Kilidi açmadan önce en az ${PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH} karakterlik motivasyon sözünü kaydetmelisin.",
                                     "Save your motivation oath (${PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH}+ chars) before activating strict lock.",

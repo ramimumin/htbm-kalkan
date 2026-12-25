@@ -4,7 +4,7 @@
 
 > **Özet Güvence:** 0 reklam, 0 izleme SDK'sı, 0 sunucu kaydı. Tüm kaynak kodu açıktır ve güncel sürüm (`HTBM-Kalkan-v1.0.0.apk`) [GitHub Releases](https://github.com/ramimumin/htbm-kalkan/releases/latest) üzerinden indirilebilir.
 
-* **Resmi APK SHA-256:** `e92d8372257042c880b8695b73da22e482ebfbbd6b068be8058b84ae568e4161`
+* **Resmi APK SHA-256:** `e9d08aa656eae82939f03fff3c5027d6eda0959b3bd662ecdea0753ad94e628a`
 
 ---
 
@@ -46,7 +46,7 @@
    * [HtbmAccessibilityService.kt](app/src/main/java/com/htbm/shield/accessibility/HtbmAccessibilityService.kt) içinde hiçbir ağ çağrısı, dosya kaydı veya tuş kaydedici (keylogger) yoktur; ekran düğümleri yalnızca anlık bellekte kontrol edilip unutulur.
 4. **Kriptografik İmza ve SHA-256 Doğrulaması:**
    * Her sürümle birlikte `SHA256SUMS.txt` ve `DOGRULAMA_VE_GUVENLIK_RAPORU.txt` üretilir. İndirdiğiniz APK'nın SHA-256 özetini kontrol ederek dosyanın değiştirilmediğinden emin olabilirsiniz.
-   * Ayrıntılar için [PRIVACY.md](PRIVACY.md) ve [SECURITY.md](SECURITY.md) dosyalarına bakın.
+   * Ayrıntılar için [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [DISCLAIMER.md](DISCLAIMER.md) ve [LICENSE](LICENSE) dosyalarına bakın.
 
 ---
 
@@ -54,7 +54,7 @@
 
 Ayrıntılı adımlar için [KURULUM_REHBERI.md](KURULUM_REHBERI.md) dosyasına bakın; özetle:
 
-1. [GitHub Releases](https://github.com/ramimumin/htbm-kalkan/releases/latest) üzerinden `HTBM-Kalkan-v1.0.0.apk` dosyasını indirin ve SHA-256 özetini (`e92d8372257042c880b8695b73da22e482ebfbbd6b068be8058b84ae568e4161`) doğrulayın.
+1. [GitHub Releases](https://github.com/ramimumin/htbm-kalkan/releases/latest) üzerinden `HTBM-Kalkan-v1.0.0.apk` dosyasını indirin ve SHA-256 özetini (`e9d08aa656eae82939f03fff3c5027d6eda0959b3bd662ecdea0753ad94e628a`) doğrulayın.
 2. Kurup açın; **4 adımlı Kurulum Rehberi** sizi otomatik yönlendirecektir:
    * Bildirim ve Pil Muafiyeti izni (Xiaomi cihazlarda *Uygulama Bilgisi > Otomatik Başlatma*'yı açın).
    * Erişilebilirlik izni (*Android 13+ "Kısıtlı ayar"* uyarısında *Uygulama Bilgisi > sağ üst 3 nokta > Kısıtlı ayarlara izin ver*).
@@ -79,3 +79,11 @@ powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 # Paylaşılabilir doğrulamalı sürüm paketini (dist/) hazırla
 powershell -ExecutionPolicy Bypass -File scripts\prepare-public-release.ps1
 ```
+
+---
+
+## Yasal Uyarı ve Sorumluluk Reddi
+
+* **Açık Rıza Şartı:** Uygulama ilk açılışta *"Telefonda olacakları (kilitlenme, kaldırma engeli, izin kısıtlamaları, PIN unutma riski) ve sorumluluk reddini önceden okudum, anladım ve kendi rızamla kabul ediyorum"* onayını ister.
+* **Olduğu Gibi Sunum (MIT Lisansı):** HTBM Kalkan hiçbir açık veya zımni garanti verilmeksizin **"olduğu gibi"** sunulmaktadır. Şahit PIN unutulması, bekleme süreleri, `Device Owner` sıfırlama gereksinimi, kaçırılan/istenmeyen engellemeler veya yetkisiz kullanım dahil hiçbir durumdan geliştirici sorumlu değildir.
+* **Yasal Kullanım:** Yazılım yalnızca kullanıcının kendi cihazında gönüllü öz-kontrol (veya velayet altındaki reşit olmayan çocuğun cihazında açık bilgilendirmeyle ebeveyn kontrolü) içindir; başkasının cihazına izinsiz kurulması yasaktır. Tam metin: [DISCLAIMER.md](DISCLAIMER.md) | [LICENSE](LICENSE)
