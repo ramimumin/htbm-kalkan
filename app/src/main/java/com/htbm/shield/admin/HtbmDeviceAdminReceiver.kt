@@ -31,9 +31,9 @@ class HtbmDeviceAdminReceiver : DeviceAdminReceiver() {
         val lang = prefs.appLanguage.resolveCode()
         return if (prefs.strictLockActive) {
             when (lang) {
-                "ar" -> "قفل HTBM الصارم نشط! يجب إدخال رمز الشاهد داخل التطبيق أولاً."
-                "en" -> "HTBM strict lock is active! Enter your Witness PIN inside the app first."
-                else -> "HTBM katı kilidi aktif! Önce uygulama içinden Şahit PIN'i girmelisiniz."
+                "ar" -> "قفل HTBM الدائم نشط! الحماية مقفلة لمنع التلاعب."
+                "en" -> "HTBM permanent lock is active! Protection cannot be disabled."
+                else -> "HTBM kalıcı kilidi aktif! Koruma devre dışı bırakılamaz."
             }
         } else {
             when (lang) {
@@ -149,9 +149,9 @@ class DeviceShieldManager(private val context: Context) {
     fun createActivateAdminIntent(): Intent {
         val lang = ShieldPreferences(context).appLanguage.resolveCode()
         val explanation = when (lang) {
-            "ar" -> "مطلوب لمنع إزالة التطبيق بسهولة أثناء تفعيل قفل الشاهد."
-            "en" -> "Required to prevent easily uninstalling HTBM while the Witness PIN lock is active."
-            else -> "Kilit aktifken uygulamanın kolayca silinmesini önlemek için Cihaz Yöneticisi izni gerekir."
+            "ar" -> "مطلوب لمنع إزالة التطبيق عند تفعيل القفل الدائم."
+            "en" -> "Required to prevent uninstalling HTBM when Permanent Lock is active."
+            else -> "Kalıcı kilit aktifken uygulamanın silinmesini önlemek için Cihaz Yöneticisi izni gerekir."
         }
         return Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
             putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent)

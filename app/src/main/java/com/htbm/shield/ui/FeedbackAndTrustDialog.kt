@@ -193,13 +193,13 @@ fun FeedbackAndTrustDialog(
                             text = trEnAr(
                                 "• Yazılım MIT Lisansı ile 'olduğu gibi' ve ücretsiz sunulur; %100 engelleme garantisi verilmez.\n" +
                                     "• Yalnızca kendi cihazınızda gönüllü öz-kontrol için kullanın; başkasının cihazına izinsiz kurmak yasaktır.\n" +
-                                    "• Şahit PIN unutulması, bekleme kilidi, Device Owner sıfırlama gereksinimi veya yanlış engellemelerden doğan hiçbir teknik/hukuki sorumluluk geliştiriciye ait değildir.",
+                                    "• Kalıcı Kilit, Device Owner sıfırlama gereksinimi veya yanlış engellemelerden doğan hiçbir teknik/hukuki sorumluluk geliştiriciye ait değildir.",
                                 "• Provided 'AS IS' free of charge under the MIT License with no warranty of 100% blocking.\n" +
                                     "• Install only on your own device with consent; unauthorized installation on others' devices is strictly prohibited.\n" +
-                                    "• Developer bears zero liability for forgotten Witness PINs, lockouts, Device Owner resets, or any missed/unintended blocks.",
+                                    "• Developer bears zero liability for permanent lockouts, Device Owner resets, or any missed/unintended blocks.",
                                 "• يُقدَّم التطبيق مجاناً 'كما هو' بموجب رخصة MIT دون ضمان الحجب بنسبة 100%.\n" +
                                     "• يُستخدم على جهازك الشخصي برضاك فقط؛ ويُمنع تثبيته على أجهزة الآخرين دون إذن.\n" +
-                                    "• لا يتحمل المطوّر أي مسؤولية قانونية أو تقنية عن نسيان الرمز أو الأقفال أو فقدان البيانات."
+                                    "• لا يتحمل المطوّر أي مسؤولية قانونية أو تقنية عن القفل الدائم أو فقدان البيانات."
                             ),
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFF78350F)

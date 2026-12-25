@@ -67,8 +67,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -242,7 +240,7 @@ private fun HtbmDashboardScreen() {
     var penaltyState by remember { mutableStateOf(prefs.currentPenaltyState()) }
     var motivationInput by remember { mutableStateOf(prefs.motivationStatement) }
     var feedbackMessage by remember { mutableStateOf<String?>(null) }
-    var showPinDialog by remember { mutableStateOf(false) }
+    var showConfirmLockDialog by remember { mutableStateOf(false) }
     var termsAccepted by remember { mutableStateOf(prefs.termsConsentAccepted) }
     var showSetupGuide by remember { mutableStateOf(prefs.termsConsentAccepted && !prefs.onboardingCompleted) }
     var showFeedbackDialog by remember { mutableStateOf(false) }
@@ -424,26 +422,32 @@ private fun HtbmDashboardScreen() {
         )
     }
 
-    if (showPinDialog) {
-        WitnessPinDialog(
-            initialWitnessName = lockState.witnessName,
-            onDismiss = { showPinDialog = false },
-            onSave = { witness, pin ->
-                prefs.witnessName = witness
-                if (prefs.setWitnessPin(pin)) {
-                    feedbackMessage = l(
-                        "Şahit PIN güvenle kaydedildi.",
-                        "Witness PIN saved securely.",
-                        "تم حفظ رمز الشاهد بأمان."
-                    )
-                    showPinDialog = false
-                    refreshAll()
-                } else {
-                    feedbackMessage = l(
-                        "PIN en az 4 karakter olmalıdır.",
-                        "PIN must be at least 4 characters.",
-                        "يجب أن يكون الرمز 4 أرقام أو أكثر."
-                    )
+    if (showConfirmLockDialog) {
+        AlertDialog(
+            onDismissRequest = { showConfirmLockDialog = false },
+            title = { Text("(!) ${strings.confirmLockDialogTitle}") },
+            text = { Text(strings.confirmLockDialogDesc) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        prefs.motivationStatement = motivationInput
+                        prefs.activateStrictLock()
+                        shieldManager.applyLockPolicies(true, prefs.blockPlayStoreInstalls)
+                        showConfirmLockDialog = false
+                        refreshAll()
+                        feedbackMessage = l(
+                            "Kalıcı kalkan kilidi aktif! Artık uygulama içinden kapatılamaz.",
+                            "Permanent shield lock active! It can no longer be disabled inside the app.",
+                            "تم تفعيل القفل الدائم! لا يمكن إيقافه من داخل التطبيق بعد الآن."
+                        )
+                    }
+                ) {
+                    Text(strings.btnConfirmLockForever)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirmLockDialog = false }) {
+                    Text(strings.btnCancel)
                 }
             }
         )
@@ -829,51 +833,17 @@ private fun HtbmDashboardScreen() {
                         lockState = lockState,
                         isDeviceOwner = status.isDeviceOwner,
                         isUninstallBlocked = status.isUninstallBlocked,
-                        onOpenWitnessPin = { showPinDialog = true },
                         onActivateStrictLock = {
                             if (!prefs.termsConsentAccepted) {
                                 termsAccepted = false
                             } else if (motivationInput.trim().length < PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH) {
                                 feedbackMessage = l(
-                                    "Kilidi açmadan önce en az ${PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH} karakterlik motivasyon sözünü kaydetmelisin.",
-                                    "Save your motivation oath (${PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH}+ chars) before activating strict lock.",
-                                    "احفظ عبارة التحفيز (${PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH}+ أحرف) قبل تفعيل القفل الصارم."
-                                )
-                            } else if (!lockState.hasWitnessPin) {
-                                feedbackMessage = l(
-                                    "Önce en az 4 haneli Şahit PIN belirlemelisin.",
-                                    "Set a 4+ digit Witness PIN first.",
-                                    "عيّن رمز الشاهد من 4 أرقام أو أكثر أولاً."
-                                )
-                                showPinDialog = true
-                            } else {
-                                prefs.motivationStatement = motivationInput
-                                prefs.activateStrictLock()
-                                shieldManager.applyLockPolicies(true, prefs.blockPlayStoreInstalls)
-                                refreshAll()
-                                feedbackMessage = l(
-                                    "Şahit kilidi aktif. Artık kalkan senin yerine nöbette.",
-                                    "Witness lock is active. Shield is on guard.",
-                                    "تم تفعيل قفل الشاهد. الدرع يحرسك الآن."
-                                )
-                            }
-                        },
-                        onTryUnlock = { pinInput ->
-                            val unlocked = prefs.tryUnlock(pinInput)
-                            if (unlocked) {
-                                shieldManager.applyLockPolicies(false, false)
-                                refreshAll()
-                                feedbackMessage = l(
-                                    "Şahit kilidi açıldı.",
-                                    "Witness lock unlocked.",
-                                    "تم فتح قفل الشاهد."
+                                    "Kilitlemeden önce en az ${PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH} karakterlik motivasyon sözünü kaydetmelisin.",
+                                    "Save your motivation oath (${PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH}+ chars) before activating permanent lock.",
+                                    "احفظ عبارة التحفيز (${PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH}+ أحرف) قبل تفعيل القفل الدائم."
                                 )
                             } else {
-                                feedbackMessage = l(
-                                    "Şahit PIN hatalı.",
-                                    "Witness PIN is wrong.",
-                                    "رمز الشاهد غير صحيح."
-                                )
+                                showConfirmLockDialog = true
                             }
                         },
                         onReleaseMaintenance = {
@@ -1683,18 +1653,10 @@ private fun StrictLockCard(
     lockState: LockState,
     isDeviceOwner: Boolean,
     isUninstallBlocked: Boolean,
-    onOpenWitnessPin: () -> Unit,
     onActivateStrictLock: () -> Unit,
-    onTryUnlock: (String?) -> Unit,
     onReleaseMaintenance: () -> Unit
 ) {
     val strings = LocalAppStrings.current
-    var pinInput by remember { mutableStateOf("") }
-    val witnessFallback = when (strings.langCode) {
-        "ar" -> "الشاهد"
-        "en" -> "Witness"
-        else -> "Şahit"
-    }
 
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -1717,35 +1679,15 @@ private fun StrictLockCard(
                     color = if (lockState.strictLockActive) Color(0xFF047857) else Color(0xFF0F172A),
                     modifier = Modifier.weight(1f)
                 )
-                InfoHelpBadge(topic = HelpTopic.WITNESS_LOCK)
+                InfoHelpBadge(topic = HelpTopic.PERMANENT_LOCK)
             }
 
             if (!lockState.strictLockActive) {
                 Text(
-                    text = "(!) ${strings.witnessOnlyNote}",
+                    text = "(!) ${strings.permanentLockWarnNote}",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFFB45309)
                 )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = if (lockState.hasWitnessPin) {
-                            strings.pinSavedFmt.format(lockState.witnessName.ifBlank { witnessFallback })
-                        } else {
-                            strings.pinNotSet
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (lockState.hasWitnessPin) Color(0xFF047857) else Color(0xFFD97706),
-                        modifier = Modifier.weight(1f)
-                    )
-                    OutlinedButton(onClick = onOpenWitnessPin, shape = RoundedCornerShape(12.dp)) {
-                        Text(if (lockState.hasWitnessPin) strings.btnChange else strings.btnSetPin)
-                    }
-                }
 
                 Button(
                     onClick = onActivateStrictLock,
@@ -1768,82 +1710,12 @@ private fun StrictLockCard(
                 Text(
                     text = "(!) ${strings.lockProtectedNote}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF475569)
+                    color = Color(0xFF065F46),
+                    fontWeight = FontWeight.Medium
                 )
-
-                val label = lockState.witnessName.ifBlank { witnessFallback }
-                OutlinedTextField(
-                    value = pinInput,
-                    onValueChange = { pinInput = it },
-                    label = { Text(strings.pinInputFmt.format(label)) },
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Button(
-                    onClick = {
-                        onTryUnlock(pinInput)
-                        pinInput = ""
-                    },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(strings.btnUnlock)
-                }
             }
         }
     }
-}
-
-@Composable
-private fun WitnessPinDialog(
-    initialWitnessName: String,
-    onDismiss: () -> Unit,
-    onSave: (String, String) -> Unit
-) {
-    val strings = LocalAppStrings.current
-    var witnessName by remember { mutableStateOf(initialWitnessName) }
-    var pin by remember { mutableStateOf("") }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(strings.witnessDialogTitle) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = strings.witnessDialogDesc,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF475569)
-                )
-                OutlinedTextField(
-                    value = witnessName,
-                    onValueChange = { witnessName = it },
-                    label = { Text(strings.witnessNameHint) },
-                    singleLine = true
-                )
-                OutlinedTextField(
-                    value = pin,
-                    onValueChange = { pin = it },
-                    label = { Text(strings.witnessPinHint) },
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                    singleLine = true
-                )
-            }
-        },
-        confirmButton = {
-            Button(onClick = { onSave(witnessName, pin) }) {
-                Text(strings.btnSave)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(strings.btnCancel)
-            }
-        }
-    )
 }
 
 @Composable

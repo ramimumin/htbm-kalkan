@@ -4,7 +4,7 @@
 
 > **Özet Güvence:** 0 reklam, 0 izleme SDK'sı, 0 sunucu kaydı. Tüm kaynak kodu açıktır ve güncel sürüm (`HTBM-Kalkan-v1.0.0.apk`) [GitHub Releases](https://github.com/ramimumin/htbm-kalkan/releases/latest) üzerinden indirilebilir.
 
-* **Resmi APK SHA-256:** `c00fadf434c9a8162b721665cabf1717d0429477a0d0864887842ae2e1b3adb8`
+* **Resmi APK SHA-256:** `7237dd828758469e831f625a165583ed075b66da1007d1a4e28439a31e7ee611`
 
 ---
 
@@ -26,7 +26,7 @@
   * Kilitliyken listeye yeni yasak **eklenir**, ama kilit açılmadan **silinmez**.
 * **3 Dil Desteği (`Oto | TR | EN | عربي`):** Tüm arayüz, servis bildirimleri, kurulum rehberi ve manevi hatırlatmalar **Türkçe, İngilizce ve Arapça (tam RTL)** olarak anında değiştirilebilir.
 * **Silinemezlik & Öz-Kontrol Kilit Motoru:**
-  * **Normal Kurulum (Bilgisayarsız):** `Device Admin` + Android/MIUI/Samsung Erişilebilirlik & Kaldırma Kalkanı (Ayarlar normal açılır, yalnızca HTBM'yi Erişilebilirlikten kapatma veya kaldırma engellenir) + **Sadece Şahit PIN Kilidi** (zamanla kendi kendine açılma yoktur).
+  * **Normal Kurulum (Bilgisayarsız):** `Device Admin` + Android/MIUI/Samsung Erişilebilirlik & Kaldırma Kalkanı (Ayarlar normal açılır, yalnızca HTBM'yi Erişilebilirlikten kapatma veya kaldırma engellenir) + **Kalıcı Kalkan Kilidi** (zamanlayıcı ve PIN yoktur).
   * **Tam Sistem Kilidi (`Device Owner` — Opsiyonel):** ADB veya sıfır cihazda QR kod ile kurulduğunda OS seviyesinde kaldırma bloğu, Güvenli Mod ve Always-On VPN zorlaması sağlar.
 * **Kriz / Sakinleşme Molası & Gece Kilidi:**
   * Anlık dürtüde 5/10/15 dakikalık kilitleme + 4-4-6 nefes egzersizi, Gece Dinlenme Kilidi (`23:00–06:00` vb.) ve Temiz Gün Serisi (Streak).
@@ -54,7 +54,7 @@
 
 Ayrıntılı adımlar için [KURULUM_REHBERI.md](KURULUM_REHBERI.md) dosyasına bakın; özetle:
 
-1. [GitHub Releases](https://github.com/ramimumin/htbm-kalkan/releases/latest) üzerinden `HTBM-Kalkan-v1.0.0.apk` dosyasını indirin ve SHA-256 özetini (`c00fadf434c9a8162b721665cabf1717d0429477a0d0864887842ae2e1b3adb8`) doğrulayın.
+1. [GitHub Releases](https://github.com/ramimumin/htbm-kalkan/releases/latest) üzerinden `HTBM-Kalkan-v1.0.0.apk` dosyasını indirin ve SHA-256 özetini (`7237dd828758469e831f625a165583ed075b66da1007d1a4e28439a31e7ee611`) doğrulayın.
 2. Kurup açın; **4 adımlı Kurulum Rehberi** sizi otomatik yönlendirecektir:
    * Bildirim ve Pil Muafiyeti izni (Xiaomi cihazlarda *Uygulama Bilgisi > Otomatik Başlatma*'yı açın).
    * Erişilebilirlik izni (*Android 13+ "Kısıtlı ayar"* uyarısında *Uygulama Bilgisi > sağ üst 3 nokta > Kısıtlı ayarlara izin ver*).
@@ -84,6 +84,6 @@ powershell -ExecutionPolicy Bypass -File scripts\prepare-public-release.ps1
 
 ## Yasal Uyarı ve Sorumluluk Reddi
 
-* **Açık Rıza Şartı:** Uygulama ilk açılışta *"Telefonda olacakları (kilitlenme, kaldırma engeli, izin kısıtlamaları, PIN unutma riski) ve sorumluluk reddini önceden okudum, anladım ve kendi rızamla kabul ediyorum"* onayını ister.
-* **Olduğu Gibi Sunum (MIT Lisansı):** HTBM Kalkan hiçbir açık veya zımni garanti verilmeksizin **"olduğu gibi"** sunulmaktadır. Şahit PIN unutulması, 1 saatlik tarayıcı cezaları, `Device Owner` sıfırlama gereksinimi, kaçırılan/istenmeyen engellemeler veya yetkisiz kullanım dahil hiçbir durumdan geliştirici sorumlu değildir.
+* **Açık Rıza Şartı:** Uygulama ilk açılışta *"Telefonda olacakları (kalıcı kilit, kaldırma engeli, izin kısıtlamaları, sıfırlama riski) ve sorumluluk reddini önceden okudum, anladım ve kendi rızamla kabul ediyorum"* onayını ister.
+* **Olduğu Gibi Sunum (MIT Lisansı):** HTBM Kalkan hiçbir açık veya zımni garanti verilmeksizin **"olduğu gibi"** sunulmaktadır. Kalıcı Kilit, 1 saatlik tarayıcı cezaları, `Device Owner` sıfırlama gereksinimi, kaçırılan/istenmeyen engellemeler veya yetkisiz kullanım dahil hiçbir durumdan geliştirici sorumlu değildir.
 * **Yasal Kullanım:** Yazılım yalnızca kullanıcının kendi cihazında gönüllü öz-kontrol (veya velayet altındaki reşit olmayan çocuğun cihazında açık bilgilendirmeyle ebeveyn kontrolü) içindir; başkasının cihazına izinsiz kurulması yasaktır. Tam metin: [DISCLAIMER.md](DISCLAIMER.md) | [LICENSE](LICENSE)

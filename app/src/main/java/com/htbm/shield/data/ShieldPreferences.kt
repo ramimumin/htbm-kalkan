@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 
 /**
- * Persists HTBM shield configuration, lock state, and salted witness PIN.
+ * Persists HTBM shield configuration and permanent strict-lock state.
  */
 class ShieldPreferences(context: Context) {
 
@@ -88,10 +88,6 @@ class ShieldPreferences(context: Context) {
     var strictLockActive: Boolean
         get() = prefs.getBoolean(KEY_STRICT_LOCK, false)
         set(value) = prefs.edit().putBoolean(KEY_STRICT_LOCK, value).apply()
-
-    var witnessName: String
-        get() = prefs.getString(KEY_WITNESS_NAME, "") ?: ""
-        set(value) = prefs.edit().putString(KEY_WITNESS_NAME, value.trim()).apply()
 
     var blockedEventCount: Int
         get() = prefs.getInt(KEY_BLOCKED_COUNT, 0)
@@ -177,56 +173,14 @@ class ShieldPreferences(context: Context) {
             .apply()
     }
 
-    fun hasWitnessPin(): Boolean {
-        return !prefs.getString(KEY_WITNESS_PIN_HASH, null).isNullOrBlank() &&
-            !prefs.getString(KEY_WITNESS_PIN_SALT, null).isNullOrBlank()
-    }
-
-    fun setWitnessPin(pin: String): Boolean {
-        if (pin.length < 4) return false
-        val salt = LockPolicyEngine.generateSalt()
-        val hash = LockPolicyEngine.hashPin(pin, salt)
-        prefs.edit()
-            .putString(KEY_WITNESS_PIN_SALT, salt)
-            .putString(KEY_WITNESS_PIN_HASH, hash)
-            .apply()
-        return true
-    }
-
-    fun clearWitnessPin() {
-        prefs.edit()
-            .remove(KEY_WITNESS_PIN_SALT)
-            .remove(KEY_WITNESS_PIN_HASH)
-            .apply()
-    }
-
     fun currentLockState(): LockState {
-        return LockState(
-            strictLockActive = strictLockActive,
-            hasWitnessPin = hasWitnessPin(),
-            witnessName = witnessName
-        )
+        return LockState(strictLockActive = strictLockActive)
     }
 
     fun activateStrictLock() {
         prefs.edit()
             .putBoolean(KEY_STRICT_LOCK, true)
             .apply()
-    }
-
-    fun tryUnlock(pinInput: String? = null): Boolean {
-        val allowed = LockPolicyEngine.canUnlock(
-            state = currentLockState(),
-            pinInput = pinInput,
-            salt = prefs.getString(KEY_WITNESS_PIN_SALT, null),
-            expectedHash = prefs.getString(KEY_WITNESS_PIN_HASH, null)
-        )
-        if (!allowed) return false
-
-        prefs.edit()
-            .putBoolean(KEY_STRICT_LOCK, false)
-            .apply()
-        return true
     }
 
     @Synchronized
@@ -434,9 +388,6 @@ class ShieldPreferences(context: Context) {
         private const val KEY_APP_LANGUAGE = "app_language"
         private const val KEY_SETTINGS_GUARD = "settings_guard"
         private const val KEY_STRICT_LOCK = "strict_lock"
-        private const val KEY_WITNESS_PIN_HASH = "witness_pin_hash"
-        private const val KEY_WITNESS_PIN_SALT = "witness_pin_salt"
-        private const val KEY_WITNESS_NAME = "witness_name"
         private const val KEY_BLOCKED_COUNT = "blocked_count"
         private const val KEY_REELS_BLOCKED_COUNT = "reels_blocked_count"
         private const val KEY_ADULT_BLOCKED_COUNT = "adult_blocked_count"

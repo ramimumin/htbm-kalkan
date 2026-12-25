@@ -122,27 +122,27 @@ fun InformedConsentDialog(
                             text = trEnAr(
                                 "1. Telefonda Neler Olacak?\n" +
                                     "• Erişilebilirlik, Yerel VPN ve Cihaz Yöneticisi izinleriyle Reels/Shorts, +18 içerik/arama, yasaklı kanal/oyun/site ve uygulama kaldırma/durdurma ekranları engellenir.\n" +
-                                    "• Katı Kilit açıldığında Şahit PIN girilmeden kalkanlar kapatılamaz ve uygulama silinemez.\n\n" +
+                                    "• Kalıcı Kilit aktifleştirildiğinde uygulama içinden kalkanlar bir daha kapatılamaz, zamanlayıcı ve PIN yoktur; uygulama silme ekranları engellenir.\n\n" +
                                     "2. Kilitlenme ve Sıfırlama Riski:\n" +
-                                    "• Şahit PIN'i unutursanız veya isteğe bağlı Device Owner yetkisini kurarsanız cihazı açmak/kaldırmak için fabrika ayarlarına sıfırlama gerekebilir.\n" +
+                                    "• Kalıcı Kilidi veya isteğe bağlı Device Owner yetkisini açtığınızda cihazdan uygulamayı kaldırmak için fabrika ayarlarına sıfırlama gerekebilir.\n" +
                                     "• Günde 2 kez tarayıcı cezası tetiklenirse 5× motivasyon yazma görevi tamamlanana kadar tarayıcılar kapalı kalır.\n\n" +
                                     "3. Yasal Şartlar & Sorumluluk Reddi:\n" +
                                     "• Yazılım ücretsiz ve 'olduğu gibi' sunulur; %100 engelleme garantisi verilmez. Kilitlenme, veri kaybı veya kullanımdan doğan hiçbir maddi, teknik veya hukuki sorumluluk geliştiriciye ait değildir.\n" +
                                     "• Yalnızca kendi cihazınızda rızanızla (veya velisi olduğunuz çocuğun cihazında açık bilgilendirmeyle) kullanın. Başkasının cihazına izinsiz kurmak yasaktır.",
                                 "1. What Happens on Your Phone:\n" +
                                     "• Using Accessibility, Local VPN, and Device Admin, HTBM blocks Reels/Shorts, +18 domains/searches, banned apps/channels/sites, and attempts to stop or uninstall HTBM while locked.\n" +
-                                    "• While Strict Lock is active, shields and uninstall cannot be disabled until your Witness PIN is entered.\n\n" +
+                                    "• Once Permanent Lock is enabled, there is no PIN or timer unlock inside the app—shields and uninstall stay locked.\n\n" +
                                     "2. Lockout & Reset Risk:\n" +
-                                    "• If you forget your Witness PIN or enable optional Device Owner mode, a factory reset may be required to remove the lock.\n" +
+                                    "• Once you activate Permanent Lock or optional Device Owner mode, a factory reset may be required to remove the lock.\n" +
                                     "• Triggering 2 browser penalties in a day locks browsers until you type your 5× pledge.\n\n" +
                                     "3. No Warranty & Liability Disclaimer:\n" +
                                     "• Provided free 'AS IS' under the MIT License with no guarantee of 100% blocking. The developer bears zero legal, financial, or technical liability for lockouts, data loss, missed/unintended blocks, or misuse.\n" +
                                     "• Install only on your own device with your own consent (or lawfully on your minor child's device). Unauthorized installation on another person's phone is prohibited.",
                                 "1. ماذا سيحدث في هاتفك؟\n" +
                                     "• باستخدام إمكانية الوصول وVPN المحلي ومشرف الجهاز، يحجب HTBM الريلز والشورتس ومواقع +18 والقنوات والألعاب المحظورة، ويمنع إيقاف أو حذف التطبيق أثناء القفل.\n" +
-                                    "• عند تفعيل القفل الصارم، لا يمكن فتح الدروع أو حذف التطبيق دون إدخال رمز الشاهد.\n\n" +
+                                    "• بعد تفعيل القفل الدائم لا يوجد رمز أو مؤقت للفتح داخل التطبيق، وتبقى الدروع ومنع الحذف مقفلة.\n\n" +
                                     "2. مخاطر القفل وإعادة الضبط:\n" +
-                                    "• في حال نسيان رمز الشاهد أو تفعيل مالك الجهاز (Device Owner)، قد يلزم إعادة ضبط المصنع لإزالة القفل.\n" +
+                                    "• عند تفعيل القفل الدائم أو صلاحية مالك الجهاز (Device Owner)، قد يلزم إعادة ضبط المصنع لإزالة التطبيق.\n" +
                                     "• تكرار قفل المتصفح مرتين في يوم واحد يفرض كتابة عبارة التحفيز 5 مرات.\n\n" +
                                     "3. الشروط القانونية وإخلاء المسؤولية:\n" +
                                     "• يُقدّم البرنامج مجاناً 'كما هو' بموجب رخصة MIT دون ضمان حجب 100%، ولا يتحمل المطوّر أي مسؤولية قانونية أو تقنية عن الأقفال أو فقدان البيانات أو سوء الاستخدام.\n" +
@@ -168,9 +168,9 @@ fun InformedConsentDialog(
                     )
                     Text(
                         text = trEnAr(
-                            "Telefonda olacakları (kilitlenme, kaldırma engeli, izin kısıtlamaları, PIN unutma riski) ve sorumluluk reddini önceden okudum, anladım ve kendi rızamla razıyım.",
-                            "I have read what will happen on my phone (locks, anti-uninstall guard, PIN/reset risk) and the no-liability disclaimer, and I voluntarily consent.",
-                            "لقد قرأت مسبقاً ما سيحدث في الهاتف (القفل، منع الحذف، القيود، ومخاطر نسيان الرمز) وإخلاء المسؤولية، وأنا راضٍ وموافق بكامل إرادتي."
+                            "Telefonda olacakları (kalıcı kilit, kaldırma engeli, izin kısıtlamaları, sıfırlama riski) ve sorumluluk reddini önceden okudum, anladım ve kendi rızamla razıyım.",
+                            "I have read what will happen on my phone (permanent lock, anti-uninstall guard, factory reset risk) and the no-liability disclaimer, and I voluntarily consent.",
+                            "لقد قرأت مسبقاً ما سيحدث في الهاتف (القفل الدائم، منع الحذف، ومخاطر إعادة الضبط) وإخلاء المسؤولية، وأنا راضٍ وموافق بكامل إرادتي."
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
