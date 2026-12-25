@@ -8,7 +8,7 @@
    - Bu yazılım [MIT Lisansı](LICENSE) kapsamında **"olduğu gibi"**, açık veya zımni hiçbir garanti (kesintisiz çalışma, belirli bir amaca uygunluk veya tüm zararlı/yasaklı içerikleri %100 engelleme garantisi dahil) verilmeksizin sunulmaktadır.
    - Geliştirici ve katkıda bulunanlar; yazılımın kullanımından veya kullanılamamasından doğabilecek doğrudan, dolaylı, arızi veya netice kabilinden hiçbir maddi, manevi, teknik veya hukuki zarardan **sorumlu tutulamaz**.
 2. **Kullanıcı Sorumluluğu, Kilit ve Veri Kaybı:**
-   - Şahit PIN kodunun unutulması, bekleme (soğuma) süresinin dolmaması, `Device Admin` / `Device Owner` kilitlerinin kullanıcı tarafından aktifleştirilmesi, yanlışlıkla meşru bir site/uygulamanın engellenmesi veya cihaz sıfırlama gereksiniminden doğan tüm sonuçlar **tamamen kullanıcının kendi sorumluluğundadır**.
+   - Şahit PIN kodunun unutulması, `Device Admin` / `Device Owner` kilitlerinin kullanıcı tarafından aktifleştirilmesi, yanlışlıkla meşru bir site/uygulamanın engellenmesi veya cihaz sıfırlama gereksiniminden doğan tüm sonuçlar **tamamen kullanıcının kendi sorumluluğundadır**.
 3. **Yetkili ve Yasal Kullanım Şartı:**
    - Yazılım, **yalnızca kurulumu yapan kişinin kendi cihazında** (veya velayet/yasal sorumluluk altındaki reşit olmayan çocuğun cihazında açık bilgilendirmeyle) kullanılabilir.
    - Başka bir kişinin cihazına **izinsiz, gizlice veya rızası dışında** kurulması kesinlikle yasaktır ve geliştirici bu tür kötüye kullanımlardan sorumlu değildir.
@@ -26,7 +26,7 @@
    - Distributed under the [MIT License](LICENSE) **"AS IS"**, without warranty of any kind (including uninterrupted operation or 100% guarantee of blocking all harmful content).
    - The author and contributors shall **not be liable** for any direct, indirect, incidental, special, or consequential damages, data loss, missed blocks, or unintended blocking arising from the use or inability to use this software.
 2. **Lockout & User Responsibility:**
-   - Forgotten Witness PINs, active cooldown timers, or locks created by enabling `Device Admin` / `Device Owner` (including factory reset requirements) are strictly the **user's own responsibility**.
+   - Forgotten Witness PINs or locks created by enabling `Device Admin` / `Device Owner` (including factory reset requirements) are strictly the **user's own responsibility**.
 3. **Authorized & Lawful Use Only:**
    - Must only be installed on a device owned or lawfully supervised by the installer. Unauthorized installation on another person's device without their knowledge and consent is strictly prohibited.
 4. **Blocklists & Non-Medical Notice:**

@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.htbm.shield.accessibility.BlockedAppRule
+import com.htbm.shield.data.HelpTopic
 import com.htbm.shield.data.LocalAppStrings
 
 @Composable
@@ -55,12 +56,19 @@ fun BlockedAppsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = strings.bannedAppsTitleFmt.format(apps.size),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = strings.bannedAppsTitleFmt.format(apps.size),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    InfoHelpBadge(topic = HelpTopic.BANNED_LISTS)
+                }
                 OutlinedButton(onClick = onOpenPicker, shape = RoundedCornerShape(10.dp)) {
                     Text(strings.btnPickInstalled)
                 }
@@ -138,11 +146,19 @@ fun BlockedDomainsCard(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = strings.bannedDomainsTitleFmt.format(domains.size),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = strings.bannedDomainsTitleFmt.format(domains.size),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                InfoHelpBadge(topic = HelpTopic.BANNED_LISTS)
+            }
             Text(
                 text = strings.bannedDomainsDesc,
                 style = MaterialTheme.typography.bodySmall,

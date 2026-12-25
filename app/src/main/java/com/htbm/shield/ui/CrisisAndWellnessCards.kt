@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.htbm.shield.data.BedtimeLockEvaluator
 import com.htbm.shield.data.BedtimeSchedule
+import com.htbm.shield.data.HelpTopic
 import com.htbm.shield.data.LocalAppStrings
 import com.htbm.shield.data.UrgeTrigger
 import com.htbm.shield.data.WellnessTracker
@@ -107,12 +108,18 @@ fun WellnessStreakCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = strings.cleanJourneyLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color(0xFF047857),
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = strings.cleanJourneyLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color(0xFF047857),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        InfoHelpBadge(topic = HelpTopic.CLEAN_STREAK)
+                    }
                     Text(
                         text = strings.daySuffixFmt.format(cleanDays),
                         style = MaterialTheme.typography.headlineMedium,
@@ -216,16 +223,24 @@ fun CrisisPanicCard(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = if (panicActive) {
-                    strings.panicActiveTitleFmt.format(strings.formatDuration(remainingMs))
-                } else {
-                    strings.panicIdleTitle
-                },
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF9F1239)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (panicActive) {
+                        strings.panicActiveTitleFmt.format(strings.formatDuration(remainingMs))
+                    } else {
+                        strings.panicIdleTitle
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF9F1239),
+                    modifier = Modifier.weight(1f)
+                )
+                InfoHelpBadge(topic = HelpTopic.CALM_BREAK)
+            }
             Text(
                 text = if (panicActive) {
                     strings.panicActiveDesc
@@ -309,12 +324,19 @@ fun BedtimeLockCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text(
-                        text = strings.bedtimeTitleFmt.format(schedule.formatWindow()),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF0F172A)
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = strings.bedtimeTitleFmt.format(schedule.formatWindow()),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color(0xFF0F172A),
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        InfoHelpBadge(topic = HelpTopic.BEDTIME_LOCK)
+                    }
                     Text(
                         text = if (insideNow) {
                             strings.bedtimeInsideNow

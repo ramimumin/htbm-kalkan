@@ -28,10 +28,19 @@ class HtbmDeviceAdminReceiver : DeviceAdminReceiver() {
 
     override fun onDisableRequested(context: Context, intent: Intent): CharSequence {
         val prefs = ShieldPreferences(context)
+        val lang = prefs.appLanguage.resolveCode()
         return if (prefs.strictLockActive) {
-            "HTBM katı kilidi aktif! Önce uygulama içinden kilit açma süresini veya şahit onayını tamamlamalısınız."
+            when (lang) {
+                "ar" -> "قفل HTBM الصارم نشط! يجب إدخال رمز الشاهد داخل التطبيق أولاً."
+                "en" -> "HTBM strict lock is active! Enter your Witness PIN inside the app first."
+                else -> "HTBM katı kilidi aktif! Önce uygulama içinden Şahit PIN'i girmelisiniz."
+            }
         } else {
-            "HTBM öz-kontrol kalkanı kapatılmak üzere. Korumayı kaldırmak bağımlılık kilidini devre dışı bırakır."
+            when (lang) {
+                "ar" -> "درع ضبط النفس على وشك التعطيل. إزالته توقف الحماية."
+                "en" -> "HTBM self-control shield is about to be disabled."
+                else -> "HTBM öz-kontrol kalkanı kapatılmak üzere. Korumayı kaldırmak bağımlılık kilidini devre dışı bırakır."
+            }
         }
     }
 }
@@ -138,12 +147,15 @@ class DeviceShieldManager(private val context: Context) {
      * Builds the intent to prompt the user to enable standard Device Admin.
      */
     fun createActivateAdminIntent(): Intent {
+        val lang = ShieldPreferences(context).appLanguage.resolveCode()
+        val explanation = when (lang) {
+            "ar" -> "مطلوب لمنع إزالة التطبيق بسهولة أثناء تفعيل قفل الشاهد."
+            "en" -> "Required to prevent easily uninstalling HTBM while the Witness PIN lock is active."
+            else -> "Kilit aktifken uygulamanın kolayca silinmesini önlemek için Cihaz Yöneticisi izni gerekir."
+        }
         return Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
             putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent)
-            putExtra(
-                DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                "Kilit aktifken uygulamanın kolayca silinmesini önlemek için Cihaz Yöneticisi izni gerekir."
-            )
+            putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, explanation)
         }
     }
 

@@ -5,29 +5,17 @@ import java.security.SecureRandom
 import java.util.Base64
 
 /**
- * Defines how an active strict lock can be released.
- */
-enum class LockMode {
-    COOLDOWN,
-    WITNESS_PIN,
-    BOTH
-}
-
-/**
- * Immutable snapshot of the current lock configuration and unlock request state.
+ * Immutable snapshot of the Witness-PIN strict lock configuration.
  */
 data class LockState(
     val strictLockActive: Boolean,
-    val lockMode: LockMode,
-    val cooldownMinutes: Int,
-    val unlockRequestedAtMillis: Long,
     val hasWitnessPin: Boolean,
     val witnessName: String
 )
 
 /**
- * Pure Kotlin evaluator for cooldown timing, salted SHA-256 witness PIN verification,
- * and unlock eligibility.
+ * Pure Kotlin evaluator for salted SHA-256 Witness PIN hashing, verification,
+ * unlock eligibility, and duration formatting.
  */
 object LockPolicyEngine {
 
@@ -54,38 +42,17 @@ object LockPolicyEngine {
         return MessageDigest.isEqual(actualBytes, expectedBytes)
     }
 
-    fun remainingCooldownMillis(state: LockState, nowMillis: Long): Long {
-        if (!state.strictLockActive || state.unlockRequestedAtMillis <= 0L) return 0L
-        val requiredMillis = state.cooldownMinutes.coerceAtLeast(1) * 60_000L
-        val elapsed = (nowMillis - state.unlockRequestedAtMillis).coerceAtLeast(0L)
-        return (requiredMillis - elapsed).coerceAtLeast(0L)
-    }
-
-    fun isCooldownSatisfied(state: LockState, nowMillis: Long): Boolean {
-        if (!state.strictLockActive) return true
-        if (state.unlockRequestedAtMillis <= 0L) return false
-        return remainingCooldownMillis(state, nowMillis) == 0L
-    }
-
     /**
-     * Evaluates whether the active strict lock may be deactivated right now.
+     * Strict lock can only be unlocked when the trusted Witness PIN matches.
      */
     fun canUnlock(
         state: LockState,
         pinInput: String?,
         salt: String?,
-        expectedHash: String?,
-        nowMillis: Long
+        expectedHash: String?
     ): Boolean {
         if (!state.strictLockActive) return true
-        return when (state.lockMode) {
-            LockMode.COOLDOWN -> isCooldownSatisfied(state, nowMillis)
-            LockMode.WITNESS_PIN -> verifyPin(pinInput.orEmpty(), salt, expectedHash)
-            LockMode.BOTH -> {
-                isCooldownSatisfied(state, nowMillis) &&
-                    verifyPin(pinInput.orEmpty(), salt, expectedHash)
-            }
-        }
+        return verifyPin(pinInput.orEmpty(), salt, expectedHash)
     }
 
     fun formatDuration(millis: Long): String {

@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 
 /**
- * Persists HTBM shield configuration, lock state, cooldown progress, and salted witness PIN.
+ * Persists HTBM shield configuration, lock state, and salted witness PIN.
  */
 class ShieldPreferences(context: Context) {
 
@@ -88,22 +88,6 @@ class ShieldPreferences(context: Context) {
     var strictLockActive: Boolean
         get() = prefs.getBoolean(KEY_STRICT_LOCK, false)
         set(value) = prefs.edit().putBoolean(KEY_STRICT_LOCK, value).apply()
-
-    var lockMode: LockMode
-        get() {
-            val raw = prefs.getString(KEY_LOCK_MODE, LockMode.COOLDOWN.name)
-            return runCatching { LockMode.valueOf(raw ?: LockMode.COOLDOWN.name) }
-                .getOrDefault(LockMode.COOLDOWN)
-        }
-        set(value) = prefs.edit().putString(KEY_LOCK_MODE, value.name).apply()
-
-    var cooldownMinutes: Int
-        get() = prefs.getInt(KEY_COOLDOWN_MINUTES, DEFAULT_COOLDOWN_MINUTES)
-        set(value) = prefs.edit().putInt(KEY_COOLDOWN_MINUTES, value.coerceAtLeast(1)).apply()
-
-    var unlockRequestedAtMillis: Long
-        get() = prefs.getLong(KEY_UNLOCK_REQUESTED_AT, 0L)
-        set(value) = prefs.edit().putLong(KEY_UNLOCK_REQUESTED_AT, value).apply()
 
     var witnessName: String
         get() = prefs.getString(KEY_WITNESS_NAME, "") ?: ""
@@ -219,9 +203,6 @@ class ShieldPreferences(context: Context) {
     fun currentLockState(): LockState {
         return LockState(
             strictLockActive = strictLockActive,
-            lockMode = lockMode,
-            cooldownMinutes = cooldownMinutes,
-            unlockRequestedAtMillis = unlockRequestedAtMillis,
             hasWitnessPin = hasWitnessPin(),
             witnessName = witnessName
         )
@@ -230,33 +211,20 @@ class ShieldPreferences(context: Context) {
     fun activateStrictLock() {
         prefs.edit()
             .putBoolean(KEY_STRICT_LOCK, true)
-            .putLong(KEY_UNLOCK_REQUESTED_AT, 0L)
             .apply()
     }
 
-    fun requestUnlock(nowMillis: Long = System.currentTimeMillis()) {
-        if (strictLockActive && unlockRequestedAtMillis == 0L) {
-            unlockRequestedAtMillis = nowMillis
-        }
-    }
-
-    fun cancelUnlockRequest() {
-        unlockRequestedAtMillis = 0L
-    }
-
-    fun tryUnlock(pinInput: String? = null, nowMillis: Long = System.currentTimeMillis()): Boolean {
+    fun tryUnlock(pinInput: String? = null): Boolean {
         val allowed = LockPolicyEngine.canUnlock(
             state = currentLockState(),
             pinInput = pinInput,
             salt = prefs.getString(KEY_WITNESS_PIN_SALT, null),
-            expectedHash = prefs.getString(KEY_WITNESS_PIN_HASH, null),
-            nowMillis = nowMillis
+            expectedHash = prefs.getString(KEY_WITNESS_PIN_HASH, null)
         )
         if (!allowed) return false
 
         prefs.edit()
             .putBoolean(KEY_STRICT_LOCK, false)
-            .putLong(KEY_UNLOCK_REQUESTED_AT, 0L)
             .apply()
         return true
     }
@@ -445,7 +413,6 @@ class ShieldPreferences(context: Context) {
 
     companion object {
         private const val PREFS_NAME = "htbm_shield_prefs"
-        private const val DEFAULT_COOLDOWN_MINUTES = 24 * 60
         private const val KEY_BLOCK_REELS_SHORTS = "block_reels_shorts"
         private const val KEY_BLOCK_IG_REELS = "block_ig_reels"
         private const val KEY_BLOCK_IG_EXPLORE = "block_ig_explore"
@@ -467,9 +434,6 @@ class ShieldPreferences(context: Context) {
         private const val KEY_APP_LANGUAGE = "app_language"
         private const val KEY_SETTINGS_GUARD = "settings_guard"
         private const val KEY_STRICT_LOCK = "strict_lock"
-        private const val KEY_LOCK_MODE = "lock_mode"
-        private const val KEY_COOLDOWN_MINUTES = "cooldown_minutes"
-        private const val KEY_UNLOCK_REQUESTED_AT = "unlock_requested_at"
         private const val KEY_WITNESS_PIN_HASH = "witness_pin_hash"
         private const val KEY_WITNESS_PIN_SALT = "witness_pin_salt"
         private const val KEY_WITNESS_NAME = "witness_name"

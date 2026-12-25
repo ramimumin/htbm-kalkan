@@ -42,6 +42,110 @@ enum class AppLanguage(val code: String, val pillLabel: String) {
 
 val LocalAppStrings = staticCompositionLocalOf { AppStrings.TR }
 
+data class LocalizedHelp(
+    val title: String,
+    val body: String
+)
+
+/**
+ * Localized (!) explanation dialogs across all sections (TR / EN / AR).
+ */
+enum class HelpTopic(
+    private val trTitle: String,
+    private val trBody: String,
+    private val enTitle: String,
+    private val enBody: String,
+    private val arTitle: String,
+    private val arBody: String
+) {
+    OVERVIEW(
+        trTitle = "Koruma Katmanları & Özet",
+        trBody = "HTBM 3 temel katmanla çalışır: (1) Erişilebilirlik ile Reels/Shorts/yayın ve Ayarlar kilidi, (2) Yerel VPN ile +18 ve güvenli arama DNS filtresi, (3) Cihaz Yöneticisi ile kaldırma koruması. Üstteki rozet kaç katmanın aktif olduğunu gösterir.",
+        enTitle = "Protection Layers & Overview",
+        enBody = "HTBM works through 3 layers: (1) Accessibility for Reels/Shorts, streams, and Settings lock, (2) Local VPN for +18 & SafeSearch DNS filtering, and (3) Device Admin anti-uninstall protection. The top badge shows how many layers are active.",
+        arTitle = "طبقات الحماية والملخص",
+        arBody = "يعمل HTBM عبر 3 طبقات: (1) إمكانية الوصول لحظر الريلز والشورتس وقفل الإعدادات، (2) VPN محلي لتصفية +18 والبحث الآمن، (3) مشرف الجهاز لمنع الحذف. الشارة العلوية توضح عدد الطبقات النشطة."
+    ),
+    CLEAN_STREAK(
+        trTitle = "Temiz Yolculuk & Farkındalık Notu",
+        trBody = "Kaç gündür temiz kaldığını, engellenen tuzaklardan kazandığın tahmini vakti ve zorlandığın tetikleyicileri (can sıkıntısı, stres vb.) yalnızca cihaz içinde takip eder; hiçbir yere göndermez.",
+        enTitle = "Clean Journey & Trigger Notes",
+        enBody = "Tracks your clean streak, estimated time saved from blocked traps, and personal urge triggers strictly on your device—nothing leaves your phone.",
+        arTitle = "رحلة النقاء وملاحظات المحفزات",
+        arBody = "يتتبع أيام نقائك والوقت المحفوظ ومحفزات الضعف (كالملل أو التوتر) على جهازك فقط دون إرسال أي بيانات."
+    ),
+    CALM_BREAK(
+        trTitle = "Sakinleşme Molası & Nefes",
+        trBody = "Anlık dürtü geldiğinde 5/10/15 dakikalık sakinleşme molası başlatır; mola bitene kadar sosyal medya ve tarayıcıları duraklatıp 4-4-6 nefes rehberi açar.",
+        enTitle = "Calm Break & Breathing",
+        enBody = "Pauses high-risk apps and browsers for 5/10/15 minutes when a sudden urge hits, and guides you through a 4-4-6 breathing exercise until the wave passes.",
+        arTitle = "استراحة الهدوء والتنفس",
+        arBody = "يُوقف التطبيقات المشتتة والمتصفحات لمدة 5 أو 10 أو 15 دقيقة عند لحظات الضعف مع تمرين تنفس 4-4-6 حتى تهدأ موجة الرغبة."
+    ),
+    CONTENT_SHIELDS(
+        trTitle = "İçerik Kalkanları Nasıl Çalışır?",
+        trBody = "• Reels & Shorts: DM ve uzun videoları açık bırakıp sadece dikey kısa video akışlarını keser.\n• Canlı Yayın: Kick, Twitch, Bigo vb. site ve uygulamaları engeller.\n• Play Store Kilidi: Yeni uygulama/oyun indirmeyi ve sildiğin oyunları geri yüklemeyi durdurur.\n• +18 DNS & SafeSearch: +18 siteleri, +18 aramaları ve proxy tarayıcıları (Yandex, Opera Mini, Tor vb.) engeller.\n• Ayarlar Kalkanı: Ayarlar normal açılır, yalnızca HTBM'yi kapatma veya kaldırma engellenir.",
+        enTitle = "How Content Shields Work",
+        enBody = "• Reels & Shorts: Keeps DMs and long videos working while blocking vertical short feeds.\n• Live Streams: Blocks Kick, Twitch, Bigo, etc.\n• Play Store Lock: Blocks new installs and re-downloading deleted addictive games.\n• +18 DNS & SafeSearch: Filters +18 domains, explicit searches, and bypass browsers (Yandex, Opera Mini, Tor).\n• Settings Guard: Settings opens normally; only stopping or uninstalling HTBM is blocked while locked.",
+        arTitle = "كيف تعمل دروع المحتوى؟",
+        arBody = "• الريلز والشورتس: يغلق المقاطع القصيرة مع إبقاء الرسائل والفيديوهات الطويلة.\n• البث المباشر: يحظر Kick وTwitch وغيرها.\n• قفل المتجر: يمنع تنزيل الألعاب/التطبيقات الجديدة أو إعادة تحميل الألعاب المحذوفة.\n• درع +18 والبحث الآمن: يصفي المواقع والبحث الحساس والمتصفحات البديلة.\n• حماية الإعدادات: تُفتح الإعدادات بشكل طبيعي، ويُمنع فقط إيقاف أو حذف HTBM."
+    ),
+    BANNED_LISTS(
+        trTitle = "Özel Yasaklı Listeler & Tek Tık Paylaşım",
+        trBody = "Bağımlı olduğun YouTube kanallarını, oyun/uygulamaları ve siteleri ekleyebilirsin. Şahit Kilidi aktifken yeni yasak her zaman eklenebilir ama kilit açılmadan silinemez. Ayrıca 'Paylaş > HTBM ile Yasakla' ile tek dokunuşta ekleyebilirsin.",
+        enTitle = "Custom Banned Lists & Quick Share",
+        enBody = "Add addictive YouTube channels, games/apps, or websites. While Witness Lock is active, new bans can always be added, never removed. You can also use Android's 'Share > Block with HTBM'.",
+        arTitle = "قوائم الحظر الخاصة والمشاركة السريعة",
+        arBody = "أضف أي قناة يوتيوب أو لعبة أو موقع يضيع وقتك. أثناء القفل يمكنك دائماً إضافة حظر جديد ولا يمكن حذفه. يمكنك أيضاً استخدام قائمة 'مشاركة > حظر عبر HTBM'."
+    ),
+    BEDTIME_LOCK(
+        trTitle = "Gece Dinlenme Kilidi",
+        trBody = "Seçtiğin uyku saatleri arasında (ör. 23:00–06:00) sosyal medya ve tarayıcıları otomatik duraklatarak geç saatlerdeki zafiyeti önler.",
+        enTitle = "Bedtime Rest Lock",
+        enBody = "Automatically pauses social media and browsers during your chosen night hours (e.g. 23:00–06:00) to prevent late-night slips.",
+        arTitle = "قفل النوم الليلي",
+        arBody = "يُوقف تطبيقات التواصل والمتصفحات تلقائياً خلال ساعات الليل المحددة لمنع السهر والانتكاس."
+    ),
+    PERMISSIONS(
+        trTitle = "Temel İzinler & Özel DNS",
+        trBody = "• Erişilebilirlik: Reels/Shorts, yasaklı kanal/oyun ve Ayarlar koruması için şarttır (şifre veya mesaj okumaz).\n• Yerel VPN: Dış sunucu kullanmaz, sadece DNS ile +18 siteleri keser. Ayarlar > Özel DNS varsa 'Kapalı' yapın.\n• Bildirim & Pil Muafiyeti: Sistemin servisi kapatmaması ve gizli ikonda açabilmen için gereklidir.",
+        enTitle = "Core Permissions & Private DNS",
+        enBody = "• Accessibility: Needed for Reels/Shorts, banned channels/apps, and Settings guard (never reads passwords or messages).\n• Local VPN: No external server—filters DNS on-device. Turn Private DNS Off in Android Network Settings if prompted.\n• Notifications & Battery: Keeps the shield alive and reachable when the app icon is hidden.",
+        arTitle = "الأذونات الأساسية وDNS الخاص",
+        arBody = "• إمكانية الوصول: مطلوبة لحظر الريلز والألعاب وحماية الإعدادات (لا تقرأ الرسائل أو كلمات المرور).\n• VPN محلي: يعمل محلياً دون خادم خارجي. أوقف إعداد DNS الخاص في الشبكة إن طُلب ذلك.\n• الإشعارات والبطارية: تمنع النظام من إغلاق الدرع وتسمح بفتحه عند إخفاء الأيقونة."
+    ),
+    MOTIVATION(
+        trTitle = "Kişisel Motivasyon Sözü & 5× Ceza",
+        trBody = "1 saatte 3 kez +18 girişimi olursa tarayıcılar 1 saat kilitlenir. Aynı gün 2. kez 1 saatlik kilit tetiklenirse, yazdığın bu sözü kopyala-yapıştır yapmadan klavyeden 5 kez yazmadan tarayıcılar açılmaz.",
+        enTitle = "Personal Pledge & 5× Penalty",
+        enBody = "3 +18 attempts within 1 hour lock browsers for 1 hour. Triggering two 1-hour locks on the same day forces you to type this pledge 5 times without copy-paste before browsers reopen.",
+        arTitle = "عبارة التحفيز وعقوبة الكتابة 5 مرات",
+        arBody = "عند رصد 3 محاولات +18 خلال ساعة يُقفل المتصفح ساعة كاملة، وإذا تكرر القفل مرتين في يوم واحد يجب كتابة هذه العبارة 5 مرات يدوياً دون نسخ ولصق."
+    ),
+    WITNESS_LOCK(
+        trTitle = "Şahit PIN Kilidi (Süreyle Açma Yok!)",
+        trBody = "Kilit aktifleştirildiğinde kalkanları kapatmanın veya uygulamayı silmenin tek yolu güvendiğin arkadaşının/ailenin tuttuğu Şahit PIN kodunu girmektir. Zamanlayıcı veya bekleme süresiyle kendi kendine kilit açma tamamen kaldırılmıştır.",
+        enTitle = "Witness PIN Lock (No Timer Bypass!)",
+        enBody = "Once activated, the ONLY way to unlock shields or disable protection is by entering the Witness PIN held by a trusted friend or family member. Time-based self-unlock has been completely removed.",
+        arTitle = "قفل رمز الشاهد (لا يوجد فتح بالمؤقت!)",
+        arBody = "بعد تفعيل القفل، الطريقة الوحيدة لفتح الدروع أو تعطيل الحماية هي إدخال رمز الشاهد الذي يحتفظ به صديق موثوق أو أحد أفراد الأسرة. تم حذف خيار الفتح عبر المؤقت نهائياً."
+    ),
+    TAMPER_PROOF(
+        trTitle = "Silinemezlik & İkon Gizleme",
+        trBody = "• İkon Gizleme: Uygulama çekmecesinden gizlendiğinde bile Hızlı Ayarlar (Quick Settings) kutucuğundan, kalıcı VPN bildiriminden veya 'Paylaş > HTBM ile Yasakla' menüsünden açılır.\n• Cihaz Yöneticisi / Device Owner: Normal kurulumda Cihaz Yöneticisi + Erişilebilirlik korur; bilgisayardan ADB ile Device Owner verilirse sistem seviyesinde Kaldır butonu tamamen kilitlenir.",
+        enTitle = "Anti-Uninstall & Hidden Icon",
+        enBody = "• Hide Icon: Even when hidden from the launcher, reopen HTBM from the Quick Settings tile, VPN notification, or 'Share > Block with HTBM'.\n• Device Admin / Device Owner: Device Admin + Accessibility Guard protect standard installs; optional PC ADB Device Owner locks the OS Uninstall button completely.",
+        arTitle = "منع الحذف وإخفاء الأيقونة",
+        arBody = "• إخفاء الأيقونة: حتى عند إخفاء الأيقونة يمكنك فتح HTBM من مربع الإعدادات السريعة أو إشعار VPN أو قائمة المشاركة.\n• مشرف الجهاز / Device Owner: يحمي التثبيت العادي، وعند تفعيل Device Owner عبر الكمبيوتر يُقفل زر الحذف على مستوى النظام بالكامل."
+    );
+
+    fun resolve(langCode: String): LocalizedHelp = when (langCode) {
+        "ar" -> LocalizedHelp(arTitle, arBody)
+        "en" -> LocalizedHelp(enTitle, enBody)
+        else -> LocalizedHelp(trTitle, trBody)
+    }
+}
+
 /**
  * Complete UI and service localization bundle for Turkish, English, and Arabic.
  */
@@ -163,11 +267,7 @@ data class AppStrings(
     val btnSaveMotivation: String,
     val strictLockActiveTitle: String,
     val strictLockTitle: String,
-    val selectUnlockRule: String,
-    val modeCooldown: String,
-    val modeWitnessPin: String,
-    val modeBoth: String,
-    val cooldownDurationLabel: String,
+    val witnessOnlyNote: String,
     val pinSavedFmt: String,
     val pinNotSet: String,
     val btnChange: String,
@@ -175,10 +275,6 @@ data class AppStrings(
     val btnActivateLock: String,
     val btnReleaseMaintenance: String,
     val lockProtectedNote: String,
-    val btnStartUnlockTimer: String,
-    val remainingTimeFmt: String,
-    val btnCancelUnlockKeepShield: String,
-    val cooldownDoneNote: String,
     val pinInputFmt: String,
     val btnUnlock: String,
     val witnessDialogTitle: String,
@@ -328,12 +424,6 @@ data class AppStrings(
         }
     }
 
-    fun formatCooldownPreset(minutes: Int): String = when (langCode) {
-        "ar" -> if (minutes >= 60) "${minutes / 60} س" else "$minutes د"
-        "en" -> if (minutes >= 60) "${minutes / 60}h" else "${minutes}m"
-        else -> if (minutes >= 60) "${minutes / 60} sa" else "$minutes dk"
-    }
-
     companion object {
         fun forCode(code: String): AppStrings = when (code) {
             "en" -> EN
@@ -351,7 +441,7 @@ data class AppStrings(
             layersOpenFmt = "%d/3 Katman Açık",
             setupPendingPill = "Kurulum Bekliyor",
             languageCardTitle = "Dil / Language / اللغة",
-            settingsLockedToast = "HTBM kilitli: Korumayı kapatmak için önce uygulama içinden kilit açma süresini tamamla.",
+            settingsLockedToast = "HTBM kilitli: Korumayı kapatmak için önce uygulama içinden Şahit PIN'i girmelisin.",
             todaySummaryTitle = "Bugünkü Kalkan Özeti",
             btnGuide = "Rehber",
             btnFeedback = "Geri Bildirim",
@@ -452,26 +542,18 @@ data class AppStrings(
             motivationDesc = "Günde 2 kez +18 tarayıcı kilidi tetiklenirse, bu sözü 5 kez elinle yazman zorunlu olur.",
             motivationLabel = "Kendine verdiğin söz",
             btnSaveMotivation = "Motivasyon Sözünü Kaydet",
-            strictLockActiveTitle = "Öz-Kontrol Kilidi: Aktif",
-            strictLockTitle = "Öz-Kontrol Kilidi",
-            selectUnlockRule = "Kilit açma kuralını seç:",
-            modeCooldown = "Zaman Kilidi",
-            modeWitnessPin = "Şahit PIN",
-            modeBoth = "İkisi Birden",
-            cooldownDurationLabel = "Soğuma süresi:",
+            strictLockActiveTitle = "Şahit Kilidi: Aktif",
+            strictLockTitle = "Şahit Kilidi (Süresiz)",
+            witnessOnlyNote = "Zamanla otomatik açılma yoktur. Kilit yalnızca Şahit PIN ile açılır.",
             pinSavedFmt = "%s PIN kayıtlı",
             pinNotSet = "Şahit PIN henüz belirlenmedi",
             btnChange = "Değiştir",
             btnSetPin = "PIN Belirle",
             btnActivateLock = "Kilidi Aktifleştir",
             btnReleaseMaintenance = "Bakım Modu: Silme Kilidini Kaldır",
-            lockProtectedNote = "Kilit aktifken modüller ve Ayarlar güvenle korunur.",
-            btnStartUnlockTimer = "Kilit Açma Süresini Başlat",
-            remainingTimeFmt = "Kalan süre: %s",
-            btnCancelUnlockKeepShield = "İsteği İptal Et ve Devam Et",
-            cooldownDoneNote = "Soğuma süresi tamamlandı.",
+            lockProtectedNote = "Kilit aktifken modüller, Ayarlar ve Erişilebilirlik korunur. Açmak için Şahit PIN gerekir.",
             pinInputFmt = "%s PIN Kodu",
-            btnUnlock = "Kilidi Aç",
+            btnUnlock = "Şahit PIN ile Kilidi Aç",
             witnessDialogTitle = "Şahit PIN Belirle",
             witnessDialogDesc = "Bu kodu güvendiğin bir arkadaşının veya aile bireyinin tutması önerilir.",
             witnessNameHint = "Şahit Adı (isteğe bağlı)",
@@ -546,7 +628,7 @@ data class AppStrings(
             layersOpenFmt = "%d/3 Layers Active",
             setupPendingPill = "Setup Needed",
             languageCardTitle = "Language / Dil / اللغة",
-            settingsLockedToast = "HTBM is locked: complete the unlock cooldown or witness PIN inside the app first.",
+            settingsLockedToast = "HTBM is locked: enter your Witness PIN inside the app first to disable protection.",
             todaySummaryTitle = "Today's Shield Summary",
             btnGuide = "Guide",
             btnFeedback = "Feedback",
@@ -647,26 +729,18 @@ data class AppStrings(
             motivationDesc = "If two 1-hour browser locks trigger in one day, typing this pledge 5 times becomes mandatory.",
             motivationLabel = "Your pledge to yourself",
             btnSaveMotivation = "Save Motivation Pledge",
-            strictLockActiveTitle = "Self-Control Lock: Active",
-            strictLockTitle = "Self-Control Lock",
-            selectUnlockRule = "Choose unlock rule:",
-            modeCooldown = "Cooldown Timer",
-            modeWitnessPin = "Witness PIN",
-            modeBoth = "Both",
-            cooldownDurationLabel = "Cooldown duration:",
+            strictLockActiveTitle = "Witness Lock: Active",
+            strictLockTitle = "Witness Lock (PIN Only)",
+            witnessOnlyNote = "No timer bypass. Once locked, only your trusted Witness PIN can unlock.",
             pinSavedFmt = "%s PIN saved",
             pinNotSet = "Witness PIN not set yet",
             btnChange = "Change",
             btnSetPin = "Set PIN",
             btnActivateLock = "Activate Lock",
             btnReleaseMaintenance = "Maintenance: Release Uninstall Lock",
-            lockProtectedNote = "Modules and Settings stay protected while the lock is active.",
-            btnStartUnlockTimer = "Start Unlock Cooldown",
-            remainingTimeFmt = "Remaining time: %s",
-            btnCancelUnlockKeepShield = "Cancel Request & Stay Protected",
-            cooldownDoneNote = "Cooldown finished.",
+            lockProtectedNote = "Modules, Settings, and Accessibility stay protected. Enter Witness PIN to unlock.",
             pinInputFmt = "%s PIN Code",
-            btnUnlock = "Unlock",
+            btnUnlock = "Unlock with Witness PIN",
             witnessDialogTitle = "Set Witness PIN",
             witnessDialogDesc = "It is recommended that a trusted friend or family member keeps this PIN.",
             witnessNameHint = "Witness Name (optional)",
@@ -741,7 +815,7 @@ data class AppStrings(
             layersOpenFmt = "%d/3 طبقات نشطة",
             setupPendingPill = "بحاجة للإعداد",
             languageCardTitle = "اللغة / Language / Dil",
-            settingsLockedToast = "HTBM مقفل: أكمل مهلة الفتح أو رمز الشاهد داخل التطبيق أولاً.",
+            settingsLockedToast = "HTBM مقفل: يجب إدخال رمز الشاهد داخل التطبيق أولاً لإيقاف الحماية.",
             todaySummaryTitle = "ملخص الحماية اليوم",
             btnGuide = "الدليل",
             btnFeedback = "ملاحظات",
@@ -842,26 +916,18 @@ data class AppStrings(
             motivationDesc = "إذا تكرر قفل المتصفح ساعةً مرتين في يوم واحد، يصبح كتابة هذه العبارة 5 مرات يدوياً إلزامياً.",
             motivationLabel = "عهدك مع نفسك",
             btnSaveMotivation = "حفظ عبارة التحفيز",
-            strictLockActiveTitle = "قفل ضبط النفس: نشط",
-            strictLockTitle = "قفل ضبط النفس",
-            selectUnlockRule = "اختر شرط فتح القفل:",
-            modeCooldown = "مؤقت التهدئة",
-            modeWitnessPin = "رمز الشاهد",
-            modeBoth = "كلاهما معاً",
-            cooldownDurationLabel = "مدة التهدئة:",
+            strictLockActiveTitle = "قفل الشاهد: نشط",
+            strictLockTitle = "قفل الشاهد (برمز فقط)",
+            witnessOnlyNote = "لا يوجد فتح بالمؤقت. يُفتح القفل فقط برمز الشاهد الموثوق.",
             pinSavedFmt = "رمز %s محفوظ",
             pinNotSet = "لم يُحدد رمز الشاهد بعد",
             btnChange = "تغيير",
             btnSetPin = "تحديد الرمز",
             btnActivateLock = "تفعيل القفل",
             btnReleaseMaintenance = "وضع الصيانة: إزالة قفل الحذف",
-            lockProtectedNote = "الدروع والإعدادات محمية بأمان أثناء تفعيل القفل.",
-            btnStartUnlockTimer = "بدء مهلة فتح القفل",
-            remainingTimeFmt = "الوقت المتبقي: %s",
-            btnCancelUnlockKeepShield = "إلغاء الطلب ومتابعة الحماية",
-            cooldownDoneNote = "انتهت مهلة التهدئة.",
+            lockProtectedNote = "الدروع والإعدادات محمية. يتطلب الفتح إدخال رمز الشاهد.",
             pinInputFmt = "رمز %s السري",
-            btnUnlock = "فتح القفل",
+            btnUnlock = "فتح القفل برمز الشاهد",
             witnessDialogTitle = "تحديد رمز الشاهد",
             witnessDialogDesc = "يُفضل أن يحتفظ صديق موثوق أو أحد أفراد الأسرة بهذا الرمز.",
             witnessNameHint = "اسم الشاهد (اختياري)",

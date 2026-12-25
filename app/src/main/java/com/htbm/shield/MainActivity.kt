@@ -82,9 +82,8 @@ import com.htbm.shield.data.AppLanguage
 import com.htbm.shield.data.AppStrings
 import com.htbm.shield.data.BedtimeSchedule
 import com.htbm.shield.data.BrowserPenaltyState
+import com.htbm.shield.data.HelpTopic
 import com.htbm.shield.data.LocalAppStrings
-import com.htbm.shield.data.LockMode
-import com.htbm.shield.data.LockPolicyEngine
 import com.htbm.shield.data.LockState
 import com.htbm.shield.data.PenaltyPolicyEngine
 import com.htbm.shield.data.ReminderCategory
@@ -96,6 +95,7 @@ import com.htbm.shield.ui.BlockedAppsCard
 import com.htbm.shield.ui.BlockedDomainsCard
 import com.htbm.shield.ui.CrisisPanicCard
 import com.htbm.shield.ui.FeedbackAndTrustDialog
+import com.htbm.shield.ui.InfoHelpBadge
 import com.htbm.shield.ui.InformedConsentDialog
 import com.htbm.shield.ui.InstalledAppsPickerDialog
 import com.htbm.shield.ui.InterventionActivity
@@ -171,8 +171,6 @@ private fun detectConflictingPrivateDns(context: android.content.Context): Strin
         if (host.isEmpty() || host.lowercase() in safeHosts) null else host
     }.getOrNull()
 }
-
-private val COOLDOWN_PRESETS = listOf(15, 60, 360, 1440, 4320)
 
 @Composable
 private fun HtbmDashboardScreen() {
@@ -265,13 +263,10 @@ private fun HtbmDashboardScreen() {
     }
 
     LaunchedEffect(
-        lockState.strictLockActive,
-        lockState.unlockRequestedAtMillis,
         panicEndsAtMillis,
         penaltyState.browserLockUntilMillis
     ) {
-        while (lockState.strictLockActive ||
-            WellnessTracker.isPanicActive(panicEndsAtMillis, nowMillis) ||
+        while (WellnessTracker.isPanicActive(panicEndsAtMillis, nowMillis) ||
             penaltyState.browserLockUntilMillis > nowMillis
         ) {
             nowMillis = System.currentTimeMillis()
@@ -832,20 +827,10 @@ private fun HtbmDashboardScreen() {
 
                     StrictLockCard(
                         lockState = lockState,
-                        nowMillis = nowMillis,
                         isDeviceOwner = status.isDeviceOwner,
                         isUninstallBlocked = status.isUninstallBlocked,
-                        onSelectLockMode = { mode ->
-                            prefs.lockMode = mode
-                            refreshAll()
-                        },
-                        onSelectCooldown = { minutes ->
-                            prefs.cooldownMinutes = minutes
-                            refreshAll()
-                        },
                         onOpenWitnessPin = { showPinDialog = true },
                         onActivateStrictLock = {
-                            val needsPin = lockState.lockMode != LockMode.COOLDOWN
                             if (!prefs.termsConsentAccepted) {
                                 termsAccepted = false
                             } else if (motivationInput.trim().length < PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH) {
@@ -854,7 +839,7 @@ private fun HtbmDashboardScreen() {
                                     "Save your motivation oath (${PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH}+ chars) before activating strict lock.",
                                     "احفظ عبارة التحفيز (${PenaltyPolicyEngine.MIN_MOTIVATION_LENGTH}+ أحرف) قبل تفعيل القفل الصارم."
                                 )
-                            } else if (needsPin && !lockState.hasWitnessPin) {
+                            } else if (!lockState.hasWitnessPin) {
                                 feedbackMessage = l(
                                     "Önce en az 4 haneli Şahit PIN belirlemelisin.",
                                     "Set a 4+ digit Witness PIN first.",
@@ -867,46 +852,27 @@ private fun HtbmDashboardScreen() {
                                 shieldManager.applyLockPolicies(true, prefs.blockPlayStoreInstalls)
                                 refreshAll()
                                 feedbackMessage = l(
-                                    "Öz-kontrol kilidi aktif. Artık kalkan senin yerine nöbette.",
-                                    "Strict self-control lock is active. Shield is on guard.",
-                                    "تم تفعيل قفل ضبط النفس الصارم. الدرع يحرسك الآن."
+                                    "Şahit kilidi aktif. Artık kalkan senin yerine nöbette.",
+                                    "Witness lock is active. Shield is on guard.",
+                                    "تم تفعيل قفل الشاهد. الدرع يحرسك الآن."
                                 )
                             }
                         },
-                        onRequestUnlock = {
-                            prefs.requestUnlock()
-                            nowMillis = System.currentTimeMillis()
-                            refreshAll()
-                            feedbackMessage = l(
-                                "Soğuma süresi başlatıldı.",
-                                "Unlock cooldown timer started.",
-                                "بدأ عداد فترة التبريد لفتح القفل."
-                            )
-                        },
-                        onCancelUnlock = {
-                            prefs.cancelUnlockRequest()
-                            refreshAll()
-                            feedbackMessage = l(
-                                "İstek iptal edildi, korumaya devam.",
-                                "Unlock request cancelled. Protection continues.",
-                                "تم إلغاء طلب الفتح وتستمر الحماية."
-                            )
-                        },
                         onTryUnlock = { pinInput ->
-                            val unlocked = prefs.tryUnlock(pinInput, System.currentTimeMillis())
+                            val unlocked = prefs.tryUnlock(pinInput)
                             if (unlocked) {
                                 shieldManager.applyLockPolicies(false, false)
                                 refreshAll()
                                 feedbackMessage = l(
-                                    "Öz-kontrol kilidi açıldı.",
-                                    "Strict lock unlocked.",
-                                    "تم فتح قفل ضبط النفس."
+                                    "Şahit kilidi açıldı.",
+                                    "Witness lock unlocked.",
+                                    "تم فتح قفل الشاهد."
                                 )
                             } else {
                                 feedbackMessage = l(
-                                    "Süre henüz dolmadı veya Şahit PIN hatalı.",
-                                    "Cooldown has not finished yet or Witness PIN is wrong.",
-                                    "لم تنتهِ فترة الانتظار بعد أو رمز الشاهد غير صحيح."
+                                    "Şahit PIN hatalı.",
+                                    "Witness PIN is wrong.",
+                                    "رمز الشاهد غير صحيح."
                                 )
                             }
                         },
@@ -1094,12 +1060,19 @@ private fun QuickOverviewCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = strings.todaySummaryTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = strings.todaySummaryTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    InfoHelpBadge(topic = HelpTopic.OVERVIEW)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     TextButton(onClick = onOpenGuide) {
                         Text(strings.btnGuide)
@@ -1225,11 +1198,19 @@ private fun ShieldsSection(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = if (lockActive) strings.shieldsLockedTitle else strings.shieldsTitle,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (lockActive) strings.shieldsLockedTitle else strings.shieldsTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                InfoHelpBadge(topic = HelpTopic.CONTENT_SHIELDS)
+            }
 
             ModuleToggleRow(
                 title = strings.reelsToggleTitle,
@@ -1333,11 +1314,19 @@ private fun BlockedChannelsCard(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = strings.bannedChannelsTitleFmt.format(channels.size),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = strings.bannedChannelsTitleFmt.format(channels.size),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                InfoHelpBadge(topic = HelpTopic.BANNED_LISTS)
+            }
             Text(
                 text = strings.bannedChannelsDesc,
                 style = MaterialTheme.typography.bodySmall,
@@ -1471,11 +1460,19 @@ private fun MotivationStatementCard(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = if (lockActive) strings.motivationTitleLocked else strings.motivationTitle,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (lockActive) strings.motivationTitleLocked else strings.motivationTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                InfoHelpBadge(topic = HelpTopic.MOTIVATION)
+            }
             Text(
                 text = strings.motivationDesc,
                 style = MaterialTheme.typography.bodySmall,
@@ -1526,12 +1523,19 @@ private fun PermissionsSetupCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = strings.permissionsTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = strings.permissionsTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    InfoHelpBadge(topic = HelpTopic.PERMISSIONS)
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = onOpenFeedback) {
                         Text(strings.btnSecurityFeedback)
@@ -1620,11 +1624,19 @@ private fun DeviceOwnerSetupCard(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = strings.deviceOwnerTitle,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = strings.deviceOwnerTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                InfoHelpBadge(topic = HelpTopic.TAMPER_PROOF)
+            }
 
             ModuleToggleRow(
                 title = strings.hideLauncherTitle,
@@ -1669,24 +1681,15 @@ private fun DeviceOwnerSetupCard(
 @Composable
 private fun StrictLockCard(
     lockState: LockState,
-    nowMillis: Long,
     isDeviceOwner: Boolean,
     isUninstallBlocked: Boolean,
-    onSelectLockMode: (LockMode) -> Unit,
-    onSelectCooldown: (Int) -> Unit,
     onOpenWitnessPin: () -> Unit,
     onActivateStrictLock: () -> Unit,
-    onRequestUnlock: () -> Unit,
-    onCancelUnlock: () -> Unit,
     onTryUnlock: (String?) -> Unit,
     onReleaseMaintenance: () -> Unit
 ) {
     val strings = LocalAppStrings.current
     var pinInput by remember { mutableStateOf("") }
-    val remainingMs = LockPolicyEngine.remainingCooldownMillis(lockState, nowMillis)
-    val cooldownSatisfied = LockPolicyEngine.isCooldownSatisfied(lockState, nowMillis)
-    val needsCooldown = lockState.lockMode != LockMode.WITNESS_PIN
-    val needsPin = lockState.lockMode != LockMode.COOLDOWN
     val witnessFallback = when (strings.langCode) {
         "ar" -> "الشاهد"
         "en" -> "Witness"
@@ -1702,78 +1705,45 @@ private fun StrictLockCard(
             modifier = Modifier.padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = if (lockState.strictLockActive) strings.strictLockActiveTitle else strings.strictLockTitle,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = if (lockState.strictLockActive) Color(0xFF047857) else Color(0xFF0F172A)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = if (lockState.strictLockActive) strings.strictLockActiveTitle else strings.strictLockTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (lockState.strictLockActive) Color(0xFF047857) else Color(0xFF0F172A),
+                    modifier = Modifier.weight(1f)
+                )
+                InfoHelpBadge(topic = HelpTopic.WITNESS_LOCK)
+            }
 
             if (!lockState.strictLockActive) {
                 Text(
-                    text = strings.selectUnlockRule,
+                    text = "(!) ${strings.witnessOnlyNote}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF64748B)
+                    color = Color(0xFFB45309)
                 )
+
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    FilterChip(
-                        selected = lockState.lockMode == LockMode.COOLDOWN,
-                        onClick = { onSelectLockMode(LockMode.COOLDOWN) },
-                        label = { Text(strings.modeCooldown) }
-                    )
-                    FilterChip(
-                        selected = lockState.lockMode == LockMode.WITNESS_PIN,
-                        onClick = { onSelectLockMode(LockMode.WITNESS_PIN) },
-                        label = { Text(strings.modeWitnessPin) }
-                    )
-                    FilterChip(
-                        selected = lockState.lockMode == LockMode.BOTH,
-                        onClick = { onSelectLockMode(LockMode.BOTH) },
-                        label = { Text(strings.modeBoth) }
-                    )
-                }
-
-                if (needsCooldown) {
                     Text(
-                        text = strings.cooldownDurationLabel,
+                        text = if (lockState.hasWitnessPin) {
+                            strings.pinSavedFmt.format(lockState.witnessName.ifBlank { witnessFallback })
+                        } else {
+                            strings.pinNotSet
+                        },
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF64748B)
+                        color = if (lockState.hasWitnessPin) Color(0xFF047857) else Color(0xFFD97706),
+                        modifier = Modifier.weight(1f)
                     )
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        COOLDOWN_PRESETS.forEach { minutes ->
-                            FilterChip(
-                                selected = lockState.cooldownMinutes == minutes,
-                                onClick = { onSelectCooldown(minutes) },
-                                label = { Text(strings.formatCooldownPreset(minutes)) }
-                            )
-                        }
-                    }
-                }
-
-                if (needsPin) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = if (lockState.hasWitnessPin) {
-                                strings.pinSavedFmt.format(lockState.witnessName.ifBlank { witnessFallback })
-                            } else {
-                                strings.pinNotSet
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (lockState.hasWitnessPin) Color(0xFF047857) else Color(0xFFD97706)
-                        )
-                        OutlinedButton(onClick = onOpenWitnessPin, shape = RoundedCornerShape(12.dp)) {
-                            Text(if (lockState.hasWitnessPin) strings.btnChange else strings.btnSetPin)
-                        }
+                    OutlinedButton(onClick = onOpenWitnessPin, shape = RoundedCornerShape(12.dp)) {
+                        Text(if (lockState.hasWitnessPin) strings.btnChange else strings.btnSetPin)
                     }
                 }
 
@@ -1796,73 +1766,31 @@ private fun StrictLockCard(
                 }
             } else {
                 Text(
-                    text = strings.lockProtectedNote,
+                    text = "(!) ${strings.lockProtectedNote}",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFF475569)
                 )
 
-                if (needsCooldown) {
-                    when {
-                        lockState.unlockRequestedAtMillis == 0L -> {
-                            OutlinedButton(
-                                onClick = onRequestUnlock,
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(strings.btnStartUnlockTimer)
-                            }
-                        }
+                val label = lockState.witnessName.ifBlank { witnessFallback }
+                OutlinedTextField(
+                    value = pinInput,
+                    onValueChange = { pinInput = it },
+                    label = { Text(strings.pinInputFmt.format(label)) },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-                        !cooldownSatisfied -> {
-                            Text(
-                                text = strings.remainingTimeFmt.format(strings.formatDuration(remainingMs)),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color(0xFFD97706)
-                            )
-                            OutlinedButton(
-                                onClick = onCancelUnlock,
-                                shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(strings.btnCancelUnlockKeepShield)
-                            }
-                        }
-
-                        else -> {
-                            Text(
-                                text = strings.cooldownDoneNote,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF047857)
-                            )
-                        }
-                    }
-                }
-
-                if (needsPin && (!needsCooldown || cooldownSatisfied)) {
-                    val label = lockState.witnessName.ifBlank { witnessFallback }
-                    OutlinedTextField(
-                        value = pinInput,
-                        onValueChange = { pinInput = it },
-                        label = { Text(strings.pinInputFmt.format(label)) },
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                if (!needsCooldown || cooldownSatisfied) {
-                    Button(
-                        onClick = {
-                            onTryUnlock(pinInput)
-                            pinInput = ""
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(strings.btnUnlock)
-                    }
+                Button(
+                    onClick = {
+                        onTryUnlock(pinInput)
+                        pinInput = ""
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(strings.btnUnlock)
                 }
             }
         }

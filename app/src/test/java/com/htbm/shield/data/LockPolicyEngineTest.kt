@@ -1,6 +1,5 @@
 package com.htbm.shield.data
 
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -20,45 +19,39 @@ class LockPolicyEngineTest {
     }
 
     @Test
-    fun `cooldown mode blocks unlock until elapsed`() {
-        val start = 1_000_000L
-        val state = LockState(
-            strictLockActive = true,
-            lockMode = LockMode.COOLDOWN,
-            cooldownMinutes = 15,
-            unlockRequestedAtMillis = start,
-            hasWitnessPin = false,
-            witnessName = ""
-        )
-
-        val halfway = start + 5 * 60_000L
-        assertEquals(10 * 60_000L, LockPolicyEngine.remainingCooldownMillis(state, halfway))
-        assertFalse(LockPolicyEngine.canUnlock(state, null, null, null, halfway))
-
-        val completed = start + 15 * 60_000L
-        assertEquals(0L, LockPolicyEngine.remainingCooldownMillis(state, completed))
-        assertTrue(LockPolicyEngine.canUnlock(state, null, null, null, completed))
-    }
-
-    @Test
-    fun `both mode requires completed cooldown and valid witness pin`() {
+    fun `active strict lock unlocks only with valid witness pin`() {
         val salt = LockPolicyEngine.generateSalt()
         val hash = LockPolicyEngine.hashPin("9512", salt)
-        val start = 5_000_000L
         val state = LockState(
             strictLockActive = true,
-            lockMode = LockMode.BOTH,
-            cooldownMinutes = 60,
-            unlockRequestedAtMillis = start,
             hasWitnessPin = true,
             witnessName = "Abi"
         )
 
-        // Right PIN before cooldown completes -> still blocked
-        assertFalse(LockPolicyEngine.canUnlock(state, "9512", salt, hash, start + 30 * 60_000L))
-        // Wrong PIN after cooldown completes -> still blocked
-        assertFalse(LockPolicyEngine.canUnlock(state, "1111", salt, hash, start + 61 * 60_000L))
-        // Right PIN after cooldown completes -> allowed
-        assertTrue(LockPolicyEngine.canUnlock(state, "9512", salt, hash, start + 61 * 60_000L))
+        assertFalse(LockPolicyEngine.canUnlock(state, null, salt, hash))
+        assertFalse(LockPolicyEngine.canUnlock(state, "1111", salt, hash))
+        assertFalse(LockPolicyEngine.canUnlock(state, "9512", null, hash))
+        assertTrue(LockPolicyEngine.canUnlock(state, "9512", salt, hash))
+    }
+
+    @Test
+    fun `inactive strict lock allows unlock without pin`() {
+        val inactive = LockState(
+            strictLockActive = false,
+            hasWitnessPin = false,
+            witnessName = ""
+        )
+        assertTrue(LockPolicyEngine.canUnlock(inactive, null, null, null))
+    }
+
+    @Test
+    fun `all help topics provide non-blank Turkish English and Arabic explanations`() {
+        HelpTopic.entries.forEach { topic ->
+            listOf("tr", "en", "ar").forEach { lang ->
+                val resolved = topic.resolve(lang)
+                assertTrue(resolved.title.isNotBlank())
+                assertTrue(resolved.body.isNotBlank())
+            }
+        }
     }
 }

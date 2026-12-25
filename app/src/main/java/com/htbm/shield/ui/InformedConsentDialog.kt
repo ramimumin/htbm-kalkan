@@ -122,7 +122,7 @@ fun InformedConsentDialog(
                             text = trEnAr(
                                 "1. Telefonda Neler Olacak?\n" +
                                     "• Erişilebilirlik, Yerel VPN ve Cihaz Yöneticisi izinleriyle Reels/Shorts, +18 içerik/arama, yasaklı kanal/oyun/site ve uygulama kaldırma/durdurma ekranları engellenir.\n" +
-                                    "• Katı Kilit açıldığında bekleme (soğuma) süresi dolmadan veya Şahit PIN girilmeden kalkanlar kapatılamaz ve uygulama silinemez.\n\n" +
+                                    "• Katı Kilit açıldığında Şahit PIN girilmeden kalkanlar kapatılamaz ve uygulama silinemez.\n\n" +
                                     "2. Kilitlenme ve Sıfırlama Riski:\n" +
                                     "• Şahit PIN'i unutursanız veya isteğe bağlı Device Owner yetkisini kurarsanız cihazı açmak/kaldırmak için fabrika ayarlarına sıfırlama gerekebilir.\n" +
                                     "• Günde 2 kez tarayıcı cezası tetiklenirse 5× motivasyon yazma görevi tamamlanana kadar tarayıcılar kapalı kalır.\n\n" +
@@ -131,7 +131,7 @@ fun InformedConsentDialog(
                                     "• Yalnızca kendi cihazınızda rızanızla (veya velisi olduğunuz çocuğun cihazında açık bilgilendirmeyle) kullanın. Başkasının cihazına izinsiz kurmak yasaktır.",
                                 "1. What Happens on Your Phone:\n" +
                                     "• Using Accessibility, Local VPN, and Device Admin, HTBM blocks Reels/Shorts, +18 domains/searches, banned apps/channels/sites, and attempts to stop or uninstall HTBM while locked.\n" +
-                                    "• While Strict Lock is active, shields and uninstall cannot be disabled until your cooldown expires and/or Witness PIN is entered.\n\n" +
+                                    "• While Strict Lock is active, shields and uninstall cannot be disabled until your Witness PIN is entered.\n\n" +
                                     "2. Lockout & Reset Risk:\n" +
                                     "• If you forget your Witness PIN or enable optional Device Owner mode, a factory reset may be required to remove the lock.\n" +
                                     "• Triggering 2 browser penalties in a day locks browsers until you type your 5× pledge.\n\n" +
@@ -140,7 +140,7 @@ fun InformedConsentDialog(
                                     "• Install only on your own device with your own consent (or lawfully on your minor child's device). Unauthorized installation on another person's phone is prohibited.",
                                 "1. ماذا سيحدث في هاتفك؟\n" +
                                     "• باستخدام إمكانية الوصول وVPN المحلي ومشرف الجهاز، يحجب HTBM الريلز والشورتس ومواقع +18 والقنوات والألعاب المحظورة، ويمنع إيقاف أو حذف التطبيق أثناء القفل.\n" +
-                                    "• عند تفعيل القفل الصارم، لا يمكن فتح الدروع أو حذف التطبيق حتى انتهاء مهلة التهدئة و/أو إدخال رمز الشاهد.\n\n" +
+                                    "• عند تفعيل القفل الصارم، لا يمكن فتح الدروع أو حذف التطبيق دون إدخال رمز الشاهد.\n\n" +
                                     "2. مخاطر القفل وإعادة الضبط:\n" +
                                     "• في حال نسيان رمز الشاهد أو تفعيل مالك الجهاز (Device Owner)، قد يلزم إعادة ضبط المصنع لإزالة القفل.\n" +
                                     "• تكرار قفل المتصفح مرتين في يوم واحد يفرض كتابة عبارة التحفيز 5 مرات.\n\n" +
