@@ -66,8 +66,8 @@ object NsfwSearchDetector {
         "sex",
         "erotik",
         "seks",
-        "nude",
         "nudes",
+        "naked",
         "iffetsiz",
         "sikis",
         "amcik",
@@ -135,26 +135,45 @@ object NsfwSearchDetector {
         "سكسي عربي"
     )
 
-    private val SENSITIVE_SOCIAL_LABELS = listOf(
+    private val SENSITIVE_SOCIAL_LABELS = setOf(
         "hassas icerik",
         "yetiskin icerik",
         "yetiskinlere yonelik",
         "sensitive content",
         "potentially sensitive",
         "adult content",
-        "nsfw",
         "not safe for work",
-        "over 18",
-        "18+",
-        "+18",
         "محتوي حساس",
         "محتوي للبالغين",
         "للكبار فقط"
     )
 
+    private val EXACT_NSFW_BADGES = setOf(
+        "nsfw",
+        "18+",
+        "+18",
+        "over 18"
+    )
+
+    private val SEARCH_OR_URL_VIEW_ID_HINTS = listOf(
+        "url",
+        "omnibox",
+        "search",
+        "address",
+        "location_bar",
+        "query"
+    )
+
     private val TOKEN_SPLIT_REGEX = Regex("[^\\p{L}\\p{N}]+")
     private val ARABIC_DIACRITICS_REGEX = Regex("[\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]")
     private val WHITESPACE_REGEX = Regex("\\s+")
+
+    private fun isSearchOrUrlNode(node: UiNodeSnapshot): Boolean {
+        val viewId = node.viewId?.lowercase(Locale.ROOT) ?: return false
+        // Restrict to real browser/app UI chrome (:id/) so webpage DOM text/links/alt-text never trigger.
+        if (!viewId.contains(":id/")) return false
+        return SEARCH_OR_URL_VIEW_ID_HINTS.any { hint -> viewId.contains(hint) }
+    }
 
     /**
      * Returns true if the user is searching Play Store for a bypass VPN or alternate browser
@@ -164,7 +183,10 @@ object NsfwSearchDetector {
         if (packageName != PLAY_STORE_PACKAGE) return false
 
         for (node in nodes) {
-            val combined = normalizeText("${node.text.orEmpty()} ${node.contentDescription.orEmpty()}")
+            if (!isSearchOrUrlNode(node)) continue
+            val raw = "${node.text.orEmpty()} ${node.contentDescription.orEmpty()}"
+            if (raw.isBlank()) continue
+            val combined = normalizeText(raw)
             if (combined.isEmpty()) continue
             if (BYPASS_STORE_SEARCH_TERMS.any { term -> combined.contains(term) }) {
                 return true
@@ -175,7 +197,7 @@ object NsfwSearchDetector {
 
     /**
      * Returns true if X (Twitter), Reddit, or Telegram displays a sensitive/NSFW/+18 content
-     * warning, channel badge, or post label.
+     * warning screen or dedicated NSFW badge (without false-positiving on normal chat text).
      */
     fun isSensitiveSocialScreen(packageName: String, nodes: List<UiNodeSnapshot>): Boolean {
         if (packageName !in HIGH_RISK_SOCIAL_PACKAGES) return false
@@ -183,10 +205,19 @@ object NsfwSearchDetector {
         for (node in nodes) {
             val raw = "${node.text.orEmpty()} ${node.contentDescription.orEmpty()}"
             if (raw.isBlank()) continue
-            if (containsExplicitContent(raw)) return true
 
             val normalized = normalizeText(raw)
+            if (normalized.isEmpty()) continue
+
+            if (normalized in EXACT_NSFW_BADGES) return true
             if (SENSITIVE_SOCIAL_LABELS.any { label -> normalized.contains(label) }) {
+                return true
+            }
+
+            val viewId = node.viewId?.lowercase(Locale.ROOT).orEmpty()
+            if ((viewId.contains("nsfw") || viewId.contains("sensitive") || viewId.contains("adult")) &&
+                containsExplicitContent(raw)
+            ) {
                 return true
             }
         }
@@ -194,13 +225,14 @@ object NsfwSearchDetector {
     }
 
     /**
-     * Returns true if any monitored browser/search app UI node contains an explicit +18 query,
-     * URL, or heading in English, Turkish, or Arabic.
+     * Returns true if any monitored browser/search app address bar or search box contains an
+     * explicit +18 query or URL in English, Turkish, or Arabic.
      */
     fun isExplicitSearch(packageName: String, nodes: List<UiNodeSnapshot>): Boolean {
         if (packageName !in MONITORED_SEARCH_PACKAGES) return false
 
         for (node in nodes) {
+            if (!isSearchOrUrlNode(node)) continue
             val combined = "${node.text.orEmpty()} ${node.contentDescription.orEmpty()}"
             if (containsExplicitContent(combined)) {
                 return true

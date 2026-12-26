@@ -48,6 +48,14 @@ class NsfwSearchDetectorTest {
             UiNodeSnapshot("com.android.chrome:id/title", "تعلم البرمجة بالعربية", null)
         )
         assertFalse(NsfwSearchDetector.isExplicitSearch("com.android.chrome", normalArabic))
+
+        // Webpage photo captions / image alt text / makeup color "nude" in Chrome must never false-positive
+        val normalChromePhotoPage = listOf(
+            UiNodeSnapshot("com.android.chrome:id/url_bar", "https://images.example.com/gallery/sunset-nude-beige.jpg", null),
+            UiNodeSnapshot(null, "Related photo: xxx large wallpaper sex education chart", null),
+            UiNodeSnapshot(null, "Nude lipstick palette photo", null)
+        )
+        assertFalse(NsfwSearchDetector.isExplicitSearch("com.android.chrome", normalChromePhotoPage))
     }
 
     @Test

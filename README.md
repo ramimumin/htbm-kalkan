@@ -4,7 +4,7 @@
 
 > **Özet Güvence:** 0 reklam, 0 izleme SDK'sı, 0 sunucu kaydı. Tüm kaynak kodu açıktır ve güncel sürüm (`HTBM-Kalkan-v1.0.0.apk`) [GitHub Releases](https://github.com/ramimumin/htbm-kalkan/releases/latest) üzerinden indirilebilir.
 
-* **Resmi APK SHA-256:** `7237dd828758469e831f625a165583ed075b66da1007d1a4e28439a31e7ee611`
+* **Resmi APK SHA-256:** `4c6aca0d8832d000e94662a518d067f97943cd6c9ea23f28d6cd9777a0a1e230`
 
 ---
 
@@ -54,7 +54,7 @@
 
 Ayrıntılı adımlar için [KURULUM_REHBERI.md](KURULUM_REHBERI.md) dosyasına bakın; özetle:
 
-1. [GitHub Releases](https://github.com/ramimumin/htbm-kalkan/releases/latest) üzerinden `HTBM-Kalkan-v1.0.0.apk` dosyasını indirin ve SHA-256 özetini (`7237dd828758469e831f625a165583ed075b66da1007d1a4e28439a31e7ee611`) doğrulayın.
+1. [GitHub Releases](https://github.com/ramimumin/htbm-kalkan/releases/latest) üzerinden `HTBM-Kalkan-v1.0.0.apk` dosyasını indirin ve SHA-256 özetini (`4c6aca0d8832d000e94662a518d067f97943cd6c9ea23f28d6cd9777a0a1e230`) doğrulayın.
 2. Kurup açın; **4 adımlı Kurulum Rehberi** sizi otomatik yönlendirecektir:
    * Bildirim ve Pil Muafiyeti izni (Xiaomi cihazlarda *Uygulama Bilgisi > Otomatik Başlatma*'yı açın).
    * Erişilebilirlik izni (*Android 13+ "Kısıtlı ayar"* uyarısında *Uygulama Bilgisi > sağ üst 3 nokta > Kısıtlı ayarlara izin ver*).

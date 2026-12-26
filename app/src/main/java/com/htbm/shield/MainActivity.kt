@@ -98,6 +98,7 @@ import com.htbm.shield.ui.InformedConsentDialog
 import com.htbm.shield.ui.InstalledAppsPickerDialog
 import com.htbm.shield.ui.InterventionActivity
 import com.htbm.shield.ui.SetupGuideDialog
+import com.htbm.shield.ui.ShieldNotificationHelper
 import com.htbm.shield.ui.WellnessStreakCard
 import com.htbm.shield.vpn.HtbmLocalVpnService
 import kotlinx.coroutines.delay
@@ -258,6 +259,7 @@ private fun HtbmDashboardScreen() {
         blockedApps = prefs.getBlockedApps()
         blockedDomains = prefs.getBlockedDomains()
         nowMillis = System.currentTimeMillis()
+        ShieldNotificationHelper.ensurePersistentNotification(context)
     }
 
     LaunchedEffect(
@@ -307,6 +309,8 @@ private fun HtbmDashboardScreen() {
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !status.isNotificationsGranted) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            ShieldNotificationHelper.ensurePersistentNotification(context)
         }
     }
 
@@ -491,6 +495,8 @@ private fun HtbmDashboardScreen() {
                     }
                     if (HtbmLocalVpnService.isRunning) {
                         HtbmLocalVpnService.start(context)
+                    } else {
+                        ShieldNotificationHelper.ensurePersistentNotification(context, forceUpdate = true)
                     }
                 },
                 onOpenSetup = { selectedTabIndex = DashboardTab.LOCK.ordinal }
@@ -870,6 +876,9 @@ private fun HtbmDashboardScreen() {
                         lockActive = lockState.strictLockActive,
                         onToggleLauncherHide = { hide ->
                             LauncherVisibilityManager.setLauncherIconHidden(context, hide)
+                            if (hide) {
+                                ShieldNotificationHelper.ensurePersistentNotification(context, forceUpdate = true)
+                            }
                             refreshAll()
                             feedbackMessage = if (hide) {
                                 l(

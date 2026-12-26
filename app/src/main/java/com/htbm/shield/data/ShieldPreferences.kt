@@ -11,6 +11,20 @@ class ShieldPreferences(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        // Clear any stale 1-hour browser lock caused by prior overly-broad text scanning.
+        if (!prefs.getBoolean(KEY_FALSE_POSITIVE_RESET_V3, false)) {
+            prefs.edit()
+                .putString(KEY_PENALTY_TIMESTAMPS, "")
+                .putLong(KEY_BROWSER_LOCK_UNTIL, 0L)
+                .putInt(KEY_DAILY_LOCK_COUNT, 0)
+                .putBoolean(KEY_MANDATORY_MOTIVATION, false)
+                .putInt(KEY_MOTIVATION_COMPLETIONS, 0)
+                .putBoolean(KEY_FALSE_POSITIVE_RESET_V3, true)
+                .apply()
+        }
+    }
+
     var blockReelsAndShorts: Boolean
         get() = prefs.getBoolean(KEY_BLOCK_REELS_SHORTS, true)
         set(value) = prefs.edit().putBoolean(KEY_BLOCK_REELS_SHORTS, value).apply()
@@ -405,6 +419,7 @@ class ShieldPreferences(context: Context) {
         private const val KEY_DAILY_LOCK_COUNT = "daily_lock_count"
         private const val KEY_MANDATORY_MOTIVATION = "mandatory_motivation"
         private const val KEY_MOTIVATION_COMPLETIONS = "motivation_completions"
+        private const val KEY_FALSE_POSITIVE_RESET_V3 = "fp_penalty_reset_v3"
         const val DEFAULT_MOTIVATION_TEXT =
             "Rabbimin rizasi ve kendi gelecegim icin haramdan uzak durmaya soz veriyorum"
         const val DEFAULT_MOTIVATION_TEXT_EN =

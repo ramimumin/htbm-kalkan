@@ -85,7 +85,7 @@ class AdultDomainFilter(
     }
 
     companion object {
-        private val ADULT_TLDS = listOf(".xxx", ".porn", ".sex", ".adult", ".cam", ".sexy")
+        private val ADULT_TLDS = listOf(".xxx", ".porn", ".sex", ".adult", ".sexy")
 
         // Unambiguous adult brand/mirror substrings in hostnames (stops Arabic & global clones).
         private val EXPLICIT_DOMAIN_SUBSTRINGS = listOf(

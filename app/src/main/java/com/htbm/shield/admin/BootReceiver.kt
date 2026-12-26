@@ -5,10 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.VpnService
 import com.htbm.shield.data.ShieldPreferences
+import com.htbm.shield.ui.ShieldNotificationHelper
 import com.htbm.shield.vpn.HtbmLocalVpnService
 
 /**
- * Re-applies Device Owner lock policies and restarts local +18 DNS VPN after boot or update.
+ * Re-applies Device Owner lock policies, restores persistent notification, and restarts local VPN.
  */
 class BootReceiver : BroadcastReceiver() {
 
@@ -20,9 +21,10 @@ class BootReceiver : BroadcastReceiver() {
 
         val prefs = ShieldPreferences(context)
         DeviceShieldManager(context).applyLockPolicies(prefs.strictLockActive)
+        ShieldNotificationHelper.ensurePersistentNotification(context, forceUpdate = true)
 
         if (prefs.blockAdultContent && VpnService.prepare(context) == null) {
-            HtbmLocalVpnService.start(context)
+            runCatching { HtbmLocalVpnService.start(context) }
         }
     }
 }

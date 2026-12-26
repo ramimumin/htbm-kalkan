@@ -16,6 +16,7 @@ import com.htbm.shield.data.ReminderCategory
 import com.htbm.shield.data.ShieldPreferences
 import com.htbm.shield.data.WellnessTracker
 import com.htbm.shield.ui.InterventionActivity
+import com.htbm.shield.ui.ShieldNotificationHelper
 import java.util.Calendar
 
 /**
@@ -29,6 +30,7 @@ class HtbmAccessibilityService : AccessibilityService() {
     private var lastInterventionAtMs: Long = 0L
     private var lastFullScreenAtMs: Long = 0L
     private var lastToastAtMs: Long = 0L
+    private var lastNotifCheckAtMs: Long = 0L
     private var lastHtbmSettingsContextAtMs: Long = 0L
     private var consecutiveSettingsHits: Int = 0
     private var consecutiveShortFormHits: Int = 0
@@ -38,6 +40,7 @@ class HtbmAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         prefs = ShieldPreferences(this)
         overlayManager = ShieldOverlayManager(this)
+        ShieldNotificationHelper.ensurePersistentNotification(this)
     }
 
     override fun onDestroy() {
@@ -57,6 +60,12 @@ class HtbmAccessibilityService : AccessibilityService() {
 
         if (!::prefs.isInitialized) prefs = ShieldPreferences(this)
         if (!::overlayManager.isInitialized) overlayManager = ShieldOverlayManager(this)
+
+        val nowElapsed = SystemClock.elapsedRealtime()
+        if (nowElapsed - lastNotifCheckAtMs >= PERSISTENT_NOTIF_REFRESH_MS) {
+            lastNotifCheckAtMs = nowElapsed
+            ShieldNotificationHelper.ensurePersistentNotification(this)
+        }
 
         if (prefs.settingsGuardEnabled &&
             prefs.strictLockActive &&
@@ -513,6 +522,7 @@ class HtbmAccessibilityService : AccessibilityService() {
         private const val INTERVENTION_DEBOUNCE_MS = 500L
         private const val FULLSCREEN_LAUNCH_DEBOUNCE_MS = 1_600L
         private const val TOAST_COOLDOWN_MS = 3_000L
+        private const val PERSISTENT_NOTIF_REFRESH_MS = 15_000L
         private const val SETTINGS_CONTEXT_WINDOW_MS = 8_000L
         private const val HOME_FALLBACK_THRESHOLD = 3
 

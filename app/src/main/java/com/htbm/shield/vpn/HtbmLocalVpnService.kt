@@ -17,6 +17,7 @@ import com.htbm.shield.accessibility.ShortFormTarget
 import com.htbm.shield.data.ReminderCategory
 import com.htbm.shield.data.ShieldPreferences
 import com.htbm.shield.ui.InterventionActivity
+import com.htbm.shield.ui.ShieldNotificationHelper
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.DatagramPacket
@@ -38,6 +39,7 @@ class HtbmLocalVpnService : VpnService() {
     private var forwardExecutor: ExecutorService? = null
     private val active = AtomicBoolean(false)
     private val writeLock = Any()
+    private var lastInterventionAtMs: Long = 0L
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -173,17 +175,23 @@ class HtbmLocalVpnService : VpnService() {
                     when (decision.category) {
                         BlockCategory.ADULT -> {
                             prefs.incrementAdultBlockedCount()
-                            if (decision.reason != "DoH bypass endpoint") {
-                                val transition = prefs.recordAdultAttempt()
-                                if (transition.attemptCounted) {
-                                    runCatching {
-                                        startActivity(
-                                            InterventionActivity.createIntent(
-                                                context = this,
-                                                category = ReminderCategory.ADULT_AND_GAZE,
-                                                reasonLabel = query.queryName
+                            val isUserFacingAdult = decision.reason != "DoH bypass endpoint" &&
+                                !isBackgroundSubdomain(query.queryName)
+                            if (isUserFacingAdult) {
+                                val nowElapsed = android.os.SystemClock.elapsedRealtime()
+                                if (nowElapsed - lastInterventionAtMs >= VPN_INTERVENTION_DEBOUNCE_MS) {
+                                    lastInterventionAtMs = nowElapsed
+                                    val transition = prefs.recordAdultAttempt()
+                                    if (transition.attemptCounted) {
+                                        runCatching {
+                                            startActivity(
+                                                InterventionActivity.createIntent(
+                                                    context = this,
+                                                    category = ReminderCategory.ADULT_AND_GAZE,
+                                                    reasonLabel = query.queryName
+                                                )
                                             )
-                                        )
+                                        }
                                     }
                                 }
                             }
@@ -276,58 +284,33 @@ class HtbmLocalVpnService : VpnService() {
         forwardExecutor = null
     }
 
+    private fun isBackgroundSubdomain(host: String): Boolean {
+        val lower = host.lowercase()
+        return BACKGROUND_PREFIXES.any { prefix -> lower.startsWith(prefix) }
+    }
+
     private fun startForegroundNotification() {
-        val strings = ShieldPreferences(this).resolvedStrings()
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        runCatching { manager.deleteNotificationChannel(LEGACY_CHANNEL_ID) }
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            strings.vpnChannelName,
-            NotificationManager.IMPORTANCE_DEFAULT
-        ).apply {
-            setSound(null, null)
-            enableVibration(false)
-            setShowBadge(false)
-        }
-        manager.createNotificationChannel(channel)
-
-        val openAppIntent = PendingIntent.getActivity(
-            this,
-            0,
-            Intent(this, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(strings.vpnNotifTitle)
-            .setContentText(strings.vpnNotifBody)
-            .setSmallIcon(R.drawable.ic_htbm_shield_stat)
-            .setContentIntent(openAppIntent)
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setSilent(true)
-            .setOngoing(true)
-            .build()
+        val notification = ShieldNotificationHelper.buildNotification(this)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
-                NOTIFICATION_ID,
+                ShieldNotificationHelper.NOTIFICATION_ID,
                 notification,
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             )
         } else {
-            startForeground(NOTIFICATION_ID, notification)
+            startForeground(ShieldNotificationHelper.NOTIFICATION_ID, notification)
         }
     }
 
     companion object {
         const val ACTION_START = "com.htbm.shield.vpn.START"
         const val ACTION_STOP = "com.htbm.shield.vpn.STOP"
-        private const val LEGACY_CHANNEL_ID = "htbm_vpn_shield"
-        private const val CHANNEL_ID = "htbm_vpn_shield_v2"
-        private const val NOTIFICATION_ID = 1001
+        private const val VPN_INTERVENTION_DEBOUNCE_MS = 12_000L
+        private val BACKGROUND_PREFIXES = listOf(
+            "ads.", "ad.", "analytics.", "metrics.", "telemetry.",
+            "pixel.", "track.", "cdn.", "static.", "img.", "assets.", "api."
+        )
         private const val VIRTUAL_CLIENT_IPV4 = "10.88.0.2"
         private const val VIRTUAL_DNS_IPV4 = "10.88.0.1"
         private const val VIRTUAL_CLIENT_IPV6 = "fd88::2"

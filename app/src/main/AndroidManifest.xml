@@ -121,5 +121,13 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <receiver
+            android:name=".ui.PersistentNotificationReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.htbm.shield.ACTION_REPOST_PERSISTENT_NOTIFICATION" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
