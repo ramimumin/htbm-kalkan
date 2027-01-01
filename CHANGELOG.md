@@ -1,5 +1,11 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
+## v2.0.0 (2027-01-01)
+- **Bildirim Tabanlı Sakin Engelleme (Tam Ekran Uygulama Açılmaz):** Yasaklı bir şey açıldığında HTBM artık ekranı kaplayarak açılmıyor; yalnızca üstte sessiz bir uyarı bandı ve dokunulabilir bildirim (*"açma"*) gösterip içeriği kapatıyor.
+- **YouTube Yasaklı Kanal & Shorts İyileştirmesi:** Yasaklı kanalların ana sayfada/aramada görünmesi veya kanal profilini açmak artık engellenmiyor; **sadece yasaklı kanalın videosu oynatıldığında** `BACK` ile videoyu kapatıyor (YouTube'dan çıkmıyor).
+- **+18 Yanlış Alarm Düzeltmesi:** Arka plan/reklam DNS istekleri artık yanlış `+18` uyarısı ve tarayıcı kilidi tetiklemiyor (siteler `NXDOMAIN` ile sessizce engellenmeye devam ediyor); arama sonucu/öneri satırları ve uzun sohbet mesajları hariç tutuldu.
+- **MIUI / Android Erişilebilirlik Kapatma Koruması:** Tüm normal Ayarlar menüleri açık kalırken, Erişilebilirlik içinden HTBM'yi kapatma ve zorla durdurma denemeleri `180 ms` tepki süresiyle anında engelleniyor.
+
 ## v1.0.0 (2026-12-25)
 - **Öz-Kontrol & Silinemezlik Çekirdeği:** Kalıcı Kalkan Kilidi (zamanlayıcı/PIN olmadan geri dönüşsüz koruma), `Device Admin` / `Device Owner` korumaları ve Android/MIUI/Samsung Erişilebilirlik & Kaldırma Kalkanı (Ayarlar normal açılır, HTBM durdurma/kaldırma engellenir).
 - **Tam 3 Dil & `(!)` Açıklama Rozetleri:** Türkçe, İngilizce ve Arapça (`Oto | TR | EN | عربي`, tam RTL) arayüz, ayet/hadisler ve her bölüm için tıklanabilir `(!)` açıklamaları.

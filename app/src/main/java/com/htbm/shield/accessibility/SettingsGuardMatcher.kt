@@ -16,6 +16,7 @@ object SettingsGuardMatcher {
     val GUARDED_PACKAGES: Set<String> = setOf(
         "com.android.settings",
         "com.samsung.accessibility",
+        "com.google.android.apps.accessibility",
         "com.google.android.packageinstaller",
         "com.android.packageinstaller",
         "com.miui.global.packageinstaller",
@@ -54,7 +55,9 @@ object SettingsGuardMatcher {
         "durmaya zorla",
         "durdurulsun",
         "durdur",
+        "kullanımı durdur",
         "kapatılsın",
+        "kapat",
         "verileri temizle",
         "verileri sil",
         "veriyi sil",
@@ -170,14 +173,19 @@ object SettingsGuardMatcher {
         }
 
         if (mentionsApp) {
-            // Do not block the outer Accessibility "Installed apps" list before the user taps HTBM.
+            // Do not block the outer Accessibility "Installed/Downloaded apps" list before the user taps HTBM.
+            val hasDetailOrStopControl = normalized.any { text ->
+                text.contains("kısayol") || text.contains("shortcut") || text.contains("الاختصار") ||
+                    text.contains("kapatılsın") || text.contains("durdurulsun") ||
+                    text.contains("durdur") || text.contains("turn off") ||
+                    text.contains("force stop") || text.contains("durmaya zorla") ||
+                    text.contains("kaldır") || text.contains("uninstall") ||
+                    text.contains("devre dışı") || text.contains("deactivate") ||
+                    text.contains("إيقاف") || text.contains("تعطيل") || text.contains("إلغاء التثبيت")
+            }
             val isAccessibilityList = normalized.any { text ->
                 ACCESSIBILITY_LIST_HEADERS.any { header -> text == header || text.contains(header) }
-            } && normalized.none { text ->
-                text.contains("kapatılsın") || text.contains("durdurulsun") ||
-                    text.contains("turn off") || text.contains("kaldır") ||
-                    text.contains("uninstall") || text.contains("إيقاف")
-            }
+            } && !hasDetailOrStopControl
             if (isAccessibilityList) return false
 
             return normalized.any { text ->

@@ -29,6 +29,38 @@ object BlockedChannelDetector {
     private val URL_PREFIX_REGEX = Regex("^(https?://)?(www\\.|m\\.)?")
     private val NON_ALNUM_REGEX = Regex("[^\\p{L}\\p{N}_]+")
 
+    // Video-player markers only: browsing the channel page itself is allowed, playing its video is blocked.
+    private val YOUTUBE_ACTIVE_CONTEXT_MARKERS = listOf(
+        "next_gen_watch_layout",
+        "watch_while_time_bar",
+        "watch_player",
+        "player_view",
+        "player_fragment_container",
+        "youtube_controls_overlay",
+        "reel_player_page_container",
+        "reel_watch_player"
+    )
+
+    private val YOUTUBE_CHANNEL_OWNER_VIEW_MARKERS = listOf(
+        "channel_name",
+        "owner_text",
+        "owner_container",
+        "video_owner",
+        "reel_channel_name"
+    )
+
+    private fun isYoutubeActiveWatchOrChannelScreen(nodes: List<UiNodeSnapshot>): Boolean {
+        return nodes.any { node ->
+            val viewId = node.viewId?.lowercase(Locale.ROOT) ?: return@any false
+            YOUTUBE_ACTIVE_CONTEXT_MARKERS.any { marker -> viewId.contains(marker) }
+        }
+    }
+
+    private fun isYoutubeChannelOwnerNode(node: UiNodeSnapshot): Boolean {
+        val viewId = node.viewId?.lowercase(Locale.ROOT) ?: return false
+        return YOUTUBE_CHANNEL_OWNER_VIEW_MARKERS.any { marker -> viewId.contains(marker) }
+    }
+
     /**
      * Normalizes a user-entered channel name, @handle, or profile URL into a clean match token.
      */
@@ -68,7 +100,13 @@ object BlockedChannelDetector {
             .toList()
         if (normalizedTargets.isEmpty()) return null
 
+        val isYouTube = packageName == ShortFormFeedDetector.YOUTUBE_PACKAGE
+        if (isYouTube && !isYoutubeActiveWatchOrChannelScreen(nodes)) {
+            return null
+        }
+
         for (node in nodes) {
+            if (isYouTube && !isYoutubeChannelOwnerNode(node)) continue
             val raw = "${node.text.orEmpty()} ${node.contentDescription.orEmpty()}"
             if (raw.isBlank()) continue
 

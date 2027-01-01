@@ -39,7 +39,6 @@ class HtbmLocalVpnService : VpnService() {
     private var forwardExecutor: ExecutorService? = null
     private val active = AtomicBoolean(false)
     private val writeLock = Any()
-    private var lastInterventionAtMs: Long = 0L
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -174,41 +173,14 @@ class HtbmLocalVpnService : VpnService() {
 
                     when (decision.category) {
                         BlockCategory.ADULT -> {
+                            // Silently block the DNS query with NXDOMAIN so the site cannot load,
+                            // without falsely popping up +18 warnings or locking browsers on
+                            // background/prefetched/ad DNS requests.
                             prefs.incrementAdultBlockedCount()
-                            val isUserFacingAdult = decision.reason != "DoH bypass endpoint" &&
-                                !isBackgroundSubdomain(query.queryName)
-                            if (isUserFacingAdult) {
-                                val nowElapsed = android.os.SystemClock.elapsedRealtime()
-                                if (nowElapsed - lastInterventionAtMs >= VPN_INTERVENTION_DEBOUNCE_MS) {
-                                    lastInterventionAtMs = nowElapsed
-                                    val transition = prefs.recordAdultAttempt()
-                                    if (transition.attemptCounted) {
-                                        runCatching {
-                                            startActivity(
-                                                InterventionActivity.createIntent(
-                                                    context = this,
-                                                    category = ReminderCategory.ADULT_AND_GAZE,
-                                                    reasonLabel = query.queryName
-                                                )
-                                            )
-                                        }
-                                    }
-                                }
-                            }
                         }
 
                         BlockCategory.DISTRACTION_STREAMING -> {
                             prefs.incrementReelsBlockedCount()
-                            val strings = prefs.resolvedStrings()
-                            runCatching {
-                                startActivity(
-                                    InterventionActivity.createIntent(
-                                        context = this,
-                                        category = ReminderCategory.SHORT_FORM_TIME,
-                                        reasonLabel = "${strings.shortFormLabel(ShortFormTarget.STREAMING_SITE)}: ${query.queryName}"
-                                    )
-                                )
-                            }
                         }
                     }
                 }
@@ -284,11 +256,6 @@ class HtbmLocalVpnService : VpnService() {
         forwardExecutor = null
     }
 
-    private fun isBackgroundSubdomain(host: String): Boolean {
-        val lower = host.lowercase()
-        return BACKGROUND_PREFIXES.any { prefix -> lower.startsWith(prefix) }
-    }
-
     private fun startForegroundNotification() {
         val notification = ShieldNotificationHelper.buildNotification(this)
 
@@ -306,11 +273,6 @@ class HtbmLocalVpnService : VpnService() {
     companion object {
         const val ACTION_START = "com.htbm.shield.vpn.START"
         const val ACTION_STOP = "com.htbm.shield.vpn.STOP"
-        private const val VPN_INTERVENTION_DEBOUNCE_MS = 12_000L
-        private val BACKGROUND_PREFIXES = listOf(
-            "ads.", "ad.", "analytics.", "metrics.", "telemetry.",
-            "pixel.", "track.", "cdn.", "static.", "img.", "assets.", "api."
-        )
         private const val VIRTUAL_CLIENT_IPV4 = "10.88.0.2"
         private const val VIRTUAL_DNS_IPV4 = "10.88.0.1"
         private const val VIRTUAL_CLIENT_IPV6 = "fd88::2"

@@ -15,16 +15,20 @@ import androidx.core.content.ContextCompat
 import com.htbm.shield.MainActivity
 import com.htbm.shield.R
 import com.htbm.shield.admin.LauncherVisibilityManager
+import com.htbm.shield.data.ReminderCategory
 import com.htbm.shield.data.ShieldPreferences
 
 /**
  * Maintains a persistent, silent, non-dismissible status notification so the user can always tap
- * it to open HTBM even when the launcher icon is hidden or VPN is paused.
+ * it to open HTBM even when the launcher icon is hidden or VPN is paused, and posts calm
+ * non-intrusive block alerts instead of hijacking the screen with a full-screen Activity.
  */
 object ShieldNotificationHelper {
 
     const val NOTIFICATION_ID = 1001
+    private const val ALERT_NOTIFICATION_ID = 1002
     private const val CHANNEL_ID = "htbm_shield_persistent_v4"
+    private const val ALERT_CHANNEL_ID = "htbm_shield_alerts_v2"
     private const val LEGACY_CHANNEL_1 = "htbm_vpn_shield"
     private const val LEGACY_CHANNEL_2 = "htbm_vpn_shield_v2"
     private const val LEGACY_CHANNEL_3 = "htbm_shield_persistent_v3"
@@ -117,6 +121,61 @@ object ShieldNotificationHelper {
 
         runCatching {
             manager.notify(NOTIFICATION_ID, buildNotification(context))
+        }
+    }
+
+    /**
+     * Posts a calm, non-intrusive alert notification when blocked content is stopped,
+     * keeping the user in place instead of forcibly opening the full-screen app.
+     */
+    fun showBlockAlertNotification(
+        context: Context,
+        title: String,
+        body: String,
+        category: ReminderCategory,
+        reasonLabel: String
+    ) {
+        if (!hasNotificationPermission(context)) return
+        val strings = ShieldPreferences(context).resolvedStrings()
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        val channel = NotificationChannel(
+            ALERT_CHANNEL_ID,
+            strings.appSubtitle,
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+        }
+        manager.createNotificationChannel(channel)
+
+        val tapIntent = PendingIntent.getActivity(
+            context,
+            2,
+            InterventionActivity.createIntent(
+                context = context,
+                category = category,
+                reasonLabel = reasonLabel
+            ),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val alert = NotificationCompat.Builder(context, ALERT_CHANNEL_ID)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setSmallIcon(R.drawable.ic_htbm_shield_stat)
+            .setContentIntent(tapIntent)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setSilent(true)
+            .setAutoCancel(true)
+            .setTimeoutAfter(8_000L)
+            .build()
+
+        runCatching {
+            manager.notify(ALERT_NOTIFICATION_ID, alert)
         }
     }
 }

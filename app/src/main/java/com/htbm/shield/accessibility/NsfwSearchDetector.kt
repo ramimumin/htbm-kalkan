@@ -67,7 +67,6 @@ object NsfwSearchDetector {
         "erotik",
         "seks",
         "nudes",
-        "naked",
         "iffetsiz",
         "sikis",
         "amcik",
@@ -156,12 +155,28 @@ object NsfwSearchDetector {
     )
 
     private val SEARCH_OR_URL_VIEW_ID_HINTS = listOf(
-        "url",
+        "url_bar",
+        "url_field",
         "omnibox",
-        "search",
-        "address",
         "location_bar",
-        "query"
+        "address_bar",
+        "search_box",
+        "search_src_text",
+        "search_plate",
+        "search_edit",
+        "query_text"
+    )
+
+    private val EXCLUDED_SEARCH_RESULT_HINTS = listOf(
+        "result",
+        "suggestion",
+        "snippet",
+        "title",
+        "description",
+        "subtitle",
+        "feed",
+        "card",
+        "preview"
     )
 
     private val TOKEN_SPLIT_REGEX = Regex("[^\\p{L}\\p{N}]+")
@@ -170,9 +185,10 @@ object NsfwSearchDetector {
 
     private fun isSearchOrUrlNode(node: UiNodeSnapshot): Boolean {
         val viewId = node.viewId?.lowercase(Locale.ROOT) ?: return false
-        // Restrict to real browser/app UI chrome (:id/) so webpage DOM text/links/alt-text never trigger.
-        if (!viewId.contains(":id/")) return false
-        return SEARCH_OR_URL_VIEW_ID_HINTS.any { hint -> viewId.contains(hint) }
+        val idPart = viewId.substringAfter(":id/", missingDelimiterValue = "")
+        if (idPart.isEmpty()) return false
+        if (EXCLUDED_SEARCH_RESULT_HINTS.any { excluded -> idPart.contains(excluded) }) return false
+        return idPart == "url" || SEARCH_OR_URL_VIEW_ID_HINTS.any { hint -> idPart.contains(hint) }
     }
 
     /**
@@ -210,7 +226,7 @@ object NsfwSearchDetector {
             if (normalized.isEmpty()) continue
 
             if (normalized in EXACT_NSFW_BADGES) return true
-            if (SENSITIVE_SOCIAL_LABELS.any { label -> normalized.contains(label) }) {
+            if (normalized.length <= 100 && SENSITIVE_SOCIAL_LABELS.any { label -> normalized.contains(label) }) {
                 return true
             }
 

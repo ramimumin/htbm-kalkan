@@ -53,9 +53,12 @@ class NsfwSearchDetectorTest {
         val normalChromePhotoPage = listOf(
             UiNodeSnapshot("com.android.chrome:id/url_bar", "https://images.example.com/gallery/sunset-nude-beige.jpg", null),
             UiNodeSnapshot(null, "Related photo: xxx large wallpaper sex education chart", null),
-            UiNodeSnapshot(null, "Nude lipstick palette photo", null)
+            UiNodeSnapshot(null, "Nude lipstick palette photo", null),
+            UiNodeSnapshot("com.android.chrome:id/search_result_title", "Some search snippet with xxx", null),
+            UiNodeSnapshot("com.google.android.googlequicksearchbox:id/search_suggestion_text", "naked cake recipe", null)
         )
         assertFalse(NsfwSearchDetector.isExplicitSearch("com.android.chrome", normalChromePhotoPage))
+        assertFalse(NsfwSearchDetector.isExplicitSearch("com.google.android.googlequicksearchbox", normalChromePhotoPage))
     }
 
     @Test
@@ -95,7 +98,12 @@ class NsfwSearchDetectorTest {
         assertTrue(NsfwSearchDetector.isSensitiveSocialScreen("org.telegram.messenger", telegramArabicSensitive))
 
         val normalTelegram = listOf(
-            UiNodeSnapshot(null, "Ders notları grubu", null)
+            UiNodeSnapshot(null, "Ders notları grubu", null),
+            UiNodeSnapshot(
+                null,
+                "Bugün haberlerde sosyal medya platformlarının hassas içerik politikaları ve yeni düzenlemeler hakkında uzun bir makale okudum, gerçekten çok faydalıydı.",
+                null
+            )
         )
         assertFalse(NsfwSearchDetector.isSensitiveSocialScreen("org.telegram.messenger", normalTelegram))
 

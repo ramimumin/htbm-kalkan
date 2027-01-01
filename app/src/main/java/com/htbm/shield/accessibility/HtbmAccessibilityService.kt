@@ -15,7 +15,6 @@ import com.htbm.shield.data.PenaltyPolicyEngine
 import com.htbm.shield.data.ReminderCategory
 import com.htbm.shield.data.ShieldPreferences
 import com.htbm.shield.data.WellnessTracker
-import com.htbm.shield.ui.InterventionActivity
 import com.htbm.shield.ui.ShieldNotificationHelper
 import java.util.Calendar
 
@@ -92,7 +91,12 @@ class HtbmAccessibilityService : AccessibilityService() {
                 titleText = strings.overlayBannedAppTitle,
                 bodyText = strings.overlayBannedAppLaunchBodyFmt.format(launchedBannedApp.label)
             )
-            launchInterventionScreen(ReminderCategory.SHORT_FORM_TIME, launchedBannedApp.label)
+            postBlockAlertNotification(
+                title = strings.overlayBannedAppTitle,
+                body = strings.overlayBannedAppLaunchBodyFmt.format(launchedBannedApp.label),
+                category = ReminderCategory.SHORT_FORM_TIME,
+                reasonLabel = launchedBannedApp.label
+            )
             return
         }
 
@@ -142,7 +146,12 @@ class HtbmAccessibilityService : AccessibilityService() {
                 titleText = strings.overlayStreamingTitle,
                 bodyText = strings.overlayStreamingBody
             )
-            launchInterventionScreen(ReminderCategory.SHORT_FORM_TIME, strings.shortFormLabel(ShortFormTarget.STREAMING_SITE))
+            postBlockAlertNotification(
+                title = strings.overlayStreamingTitle,
+                body = strings.overlayStreamingBody,
+                category = ReminderCategory.SHORT_FORM_TIME,
+                reasonLabel = strings.shortFormLabel(ShortFormTarget.STREAMING_SITE)
+            )
             return
         }
 
@@ -217,22 +226,30 @@ class HtbmAccessibilityService : AccessibilityService() {
         }
         overlayManager.showBlockedBanner(titleText = strings.browserLocked1hTitle, bodyText = subtitle)
         performGlobalAction(GLOBAL_ACTION_HOME)
-        launchInterventionScreen(ReminderCategory.ADULT_AND_GAZE, subtitle)
+        postBlockAlertNotification(
+            title = strings.browserLocked1hTitle,
+            body = subtitle,
+            category = ReminderCategory.ADULT_AND_GAZE,
+            reasonLabel = subtitle
+        )
     }
 
-    private fun launchInterventionScreen(category: ReminderCategory, reasonLabel: String) {
+    private fun postBlockAlertNotification(
+        title: String,
+        body: String,
+        category: ReminderCategory,
+        reasonLabel: String
+    ) {
         val now = SystemClock.elapsedRealtime()
         if (now - lastFullScreenAtMs < FULLSCREEN_LAUNCH_DEBOUNCE_MS) return
         lastFullScreenAtMs = now
-        runCatching {
-            startActivity(
-                InterventionActivity.createIntent(
-                    context = this,
-                    category = category,
-                    reasonLabel = reasonLabel
-                )
-            )
-        }
+        ShieldNotificationHelper.showBlockAlertNotification(
+            context = this,
+            title = title,
+            body = body,
+            category = category,
+            reasonLabel = reasonLabel
+        )
     }
 
     private fun triggerHomeIntervention(titleText: String, bodyText: String) {
@@ -281,13 +298,13 @@ class HtbmAccessibilityService : AccessibilityService() {
             return false
         }
 
-        if (now - lastInterventionAtMs < INTERVENTION_DEBOUNCE_MS) return true
+        if (now - lastInterventionAtMs < SETTINGS_INTERVENTION_DEBOUNCE_MS) return true
         lastInterventionAtMs = now
         consecutiveSettingsHits += 1
 
         prefs.incrementBlockedCount()
 
-        if (consecutiveSettingsHits >= HOME_FALLBACK_THRESHOLD) {
+        if (consecutiveSettingsHits >= SETTINGS_HOME_FALLBACK_THRESHOLD) {
             performGlobalAction(GLOBAL_ACTION_HOME)
             consecutiveSettingsHits = 0
         } else {
@@ -335,12 +352,18 @@ class HtbmAccessibilityService : AccessibilityService() {
             if (now - lastInterventionAtMs >= INTERVENTION_DEBOUNCE_MS) {
                 lastInterventionAtMs = now
                 prefs.incrementReelsBlockedCount()
+                val body = strings.overlayBannedAppStoreBodyFmt.format(bannedStoreApp.label)
                 overlayManager.showBlockedBanner(
                     titleText = strings.overlayBannedAppTitle,
-                    bodyText = strings.overlayBannedAppStoreBodyFmt.format(bannedStoreApp.label)
+                    bodyText = body
                 )
                 performGlobalAction(GLOBAL_ACTION_BACK)
-                launchInterventionScreen(ReminderCategory.SHORT_FORM_TIME, bannedStoreApp.label)
+                postBlockAlertNotification(
+                    title = strings.overlayBannedAppTitle,
+                    body = body,
+                    category = ReminderCategory.SHORT_FORM_TIME,
+                    reasonLabel = bannedStoreApp.label
+                )
             }
             return
         }
@@ -363,7 +386,12 @@ class HtbmAccessibilityService : AccessibilityService() {
                 } else {
                     performGlobalAction(GLOBAL_ACTION_BACK)
                 }
-                launchInterventionScreen(ReminderCategory.SHORT_FORM_TIME, strings.overlayPlayStoreTitle)
+                postBlockAlertNotification(
+                    title = strings.overlayPlayStoreTitle,
+                    body = strings.overlayPlayStoreBody,
+                    category = ReminderCategory.SHORT_FORM_TIME,
+                    reasonLabel = strings.overlayPlayStoreTitle
+                )
             }
             return
         }
@@ -374,11 +402,17 @@ class HtbmAccessibilityService : AccessibilityService() {
                 customDomains.firstOrNull { domain -> urlCandidate.contains(domain) }
             }
             if (matchedDomain != null) {
+                val body = strings.overlayCustomSiteBodyFmt.format(matchedDomain)
                 triggerHomeIntervention(
                     titleText = strings.overlayCustomSiteTitle,
-                    bodyText = strings.overlayCustomSiteBodyFmt.format(matchedDomain)
+                    bodyText = body
                 )
-                launchInterventionScreen(ReminderCategory.SHORT_FORM_TIME, matchedDomain)
+                postBlockAlertNotification(
+                    title = strings.overlayCustomSiteTitle,
+                    body = body,
+                    category = ReminderCategory.SHORT_FORM_TIME,
+                    reasonLabel = matchedDomain
+                )
                 return
             }
         }
@@ -414,7 +448,12 @@ class HtbmAccessibilityService : AccessibilityService() {
             } else {
                 performGlobalAction(GLOBAL_ACTION_BACK)
             }
-            launchInterventionScreen(ReminderCategory.ADULT_AND_GAZE, strings.statAdultShield)
+            postBlockAlertNotification(
+                title = strings.overlayAdultTitle,
+                body = strings.overlayAdultBody,
+                category = ReminderCategory.ADULT_AND_GAZE,
+                reasonLabel = strings.statAdultShield
+            )
             return
         }
 
@@ -423,20 +462,32 @@ class HtbmAccessibilityService : AccessibilityService() {
             val now = SystemClock.elapsedRealtime()
             if (now - lastInterventionAtMs < INTERVENTION_DEBOUNCE_MS) return
             lastInterventionAtMs = now
-            consecutiveShortFormHits += 1
 
             prefs.incrementReelsBlockedCount()
+            val body = strings.overlayChannelBodyFmt.format(matchedChannel)
             overlayManager.showBlockedBanner(
                 titleText = strings.overlayChannelTitle,
-                bodyText = strings.overlayChannelBodyFmt.format(matchedChannel)
+                bodyText = body
             )
-            if (consecutiveShortFormHits >= HOME_FALLBACK_THRESHOLD) {
-                performGlobalAction(GLOBAL_ACTION_HOME)
+            if (packageName == ShortFormFeedDetector.YOUTUBE_PACKAGE) {
+                // Close only the banned video; keep the user inside YouTube.
                 consecutiveShortFormHits = 0
-            } else {
                 performGlobalAction(GLOBAL_ACTION_BACK)
+            } else {
+                consecutiveShortFormHits += 1
+                if (consecutiveShortFormHits >= HOME_FALLBACK_THRESHOLD) {
+                    performGlobalAction(GLOBAL_ACTION_HOME)
+                    consecutiveShortFormHits = 0
+                } else {
+                    performGlobalAction(GLOBAL_ACTION_BACK)
+                }
             }
-            launchInterventionScreen(ReminderCategory.SHORT_FORM_TIME, matchedChannel)
+            postBlockAlertNotification(
+                title = strings.overlayChannelTitle,
+                body = body,
+                category = ReminderCategory.SHORT_FORM_TIME,
+                reasonLabel = matchedChannel
+            )
             return
         }
 
@@ -468,10 +519,24 @@ class HtbmAccessibilityService : AccessibilityService() {
 
         val label = strings.shortFormLabel(target)
         prefs.incrementReelsBlockedCount()
+        val body = strings.overlayFocusBodyFmt.format(label)
         overlayManager.showBlockedBanner(
             titleText = strings.overlayFocusTitle,
-            bodyText = strings.overlayFocusBodyFmt.format(label)
+            bodyText = body
         )
+
+        if (target == ShortFormTarget.YOUTUBE_SHORTS) {
+            // Stay inside YouTube and only close the Short video.
+            consecutiveShortFormHits = 0
+            performGlobalAction(GLOBAL_ACTION_BACK)
+            postBlockAlertNotification(
+                title = strings.overlayFocusTitle,
+                body = body,
+                category = ReminderCategory.SHORT_FORM_TIME,
+                reasonLabel = label
+            )
+            return
+        }
 
         if (target == ShortFormTarget.TIKTOK ||
             target == ShortFormTarget.STREAMING_SITE ||
@@ -482,7 +547,12 @@ class HtbmAccessibilityService : AccessibilityService() {
         } else {
             performGlobalAction(GLOBAL_ACTION_BACK)
         }
-        launchInterventionScreen(ReminderCategory.SHORT_FORM_TIME, label)
+        postBlockAlertNotification(
+            title = strings.overlayFocusTitle,
+            body = body,
+            category = ReminderCategory.SHORT_FORM_TIME,
+            reasonLabel = label
+        )
     }
 
     private fun collectNodeSnapshots(
@@ -520,10 +590,12 @@ class HtbmAccessibilityService : AccessibilityService() {
         private const val MAX_TREE_DEPTH = 32
         private const val MAX_COLLECTED_NODES = 1200
         private const val INTERVENTION_DEBOUNCE_MS = 500L
+        private const val SETTINGS_INTERVENTION_DEBOUNCE_MS = 180L
         private const val FULLSCREEN_LAUNCH_DEBOUNCE_MS = 1_600L
         private const val TOAST_COOLDOWN_MS = 3_000L
         private const val PERSISTENT_NOTIF_REFRESH_MS = 15_000L
-        private const val SETTINGS_CONTEXT_WINDOW_MS = 8_000L
+        private const val SETTINGS_CONTEXT_WINDOW_MS = 12_000L
+        private const val SETTINGS_HOME_FALLBACK_THRESHOLD = 2
         private const val HOME_FALLBACK_THRESHOLD = 3
 
         /**

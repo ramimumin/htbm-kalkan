@@ -106,6 +106,13 @@ class SettingsGuardMatcherTest {
                 screenTexts = listOf("HTBM", "هل تريد إزالة تثبيت هذا التطبيق؟", "إلغاء التثبيت")
             )
         )
+        // MIUI detail page keeps "İndirilen uygulamalar" header in tree alongside shortcut/stop controls
+        assertTrue(
+            SettingsGuardMatcher.isTamperAttempt(
+                packageName = "com.android.settings",
+                screenTexts = listOf("İndirilen uygulamalar", "HTBM Reels/Shorts ve Ayarlar Kalkanı", "Kısayol", "Kapat")
+            )
+        )
     }
 
     @Test

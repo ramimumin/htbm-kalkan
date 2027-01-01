@@ -4,7 +4,7 @@
 #>
 
 param(
-    [string]$DownloadUrl = "https://github.com/ramimumin/htbm-kalkan/releases/download/v1.0.0/HTBM-Kalkan-v1.0.0.apk"
+    [string]$DownloadUrl = "https://github.com/ramimumin/htbm-kalkan/releases/download/v2.0.0/HTBM-Kalkan-v2.0.0.apk"
 )
 
 $ErrorActionPreference = "Stop"
