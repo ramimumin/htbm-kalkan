@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü (CHANGELOG)
 
+## v2.1.0 (2027-01-01)
+- **Sağdan Açılan Menü (Drawer) & Sadeleştirilmiş Tek Sayfa:** Alt gezinme çubuğu kaldırıldı; tüm dillerde (TR, EN, AR) sağ kenardan açılan temiz bir yan menü (`ModalNavigationDrawer`) eklendi.
+- **4 Net Sayfa Yapısı:** `Özet`, `Kalkanlar`, `Yasaklı Listeler` ve `Kilit` ayrı sayfalara bölündü; böylece `Kalkanlar` sayfası sade ve ferah hale geldi.
+- **Daha Temiz Üst Alan:** Dil seçici çipler (`Oto | TR | EN | عربي`), `Kurulum Rehberi` ve `Geri Bildirim & Güvenlik` kısayolları sağ menüye taşındı.
+
 ## v2.0.0 (2027-01-01)
 - **Bildirim Tabanlı Sakin Engelleme (Tam Ekran Uygulama Açılmaz):** Yasaklı bir şey açıldığında HTBM artık ekranı kaplayarak açılmıyor; yalnızca üstte sessiz bir uyarı bandı ve dokunulabilir bildirim (*"açma"*) gösterip içeriği kapatıyor.
 - **YouTube Yasaklı Kanal & Shorts İyileştirmesi:** Yasaklı kanalların ana sayfada/aramada görünmesi veya kanal profilini açmak artık engellenmiyor; **sadece yasaklı kanalın videosu oynatıldığında** `BACK` ile videoyu kapatıyor (YouTube'dan çıkmıyor).

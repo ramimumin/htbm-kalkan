@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,10 +38,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -49,6 +55,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -58,6 +65,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,9 +110,10 @@ import com.htbm.shield.ui.ShieldNotificationHelper
 import com.htbm.shield.ui.WellnessStreakCard
 import com.htbm.shield.vpn.HtbmLocalVpnService
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
- * Main entry point with a calm daylight 3-tab interface (Özet, Kalkanlar, Kilit).
+ * Main entry point with a calm daylight single-page interface and right-side drawer.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -130,11 +139,17 @@ class MainActivity : ComponentActivity() {
 private enum class DashboardTab(val badgeGlyph: String) {
     HOME("●"),
     SHIELDS("◈"),
+    BLOCKLISTS("⊘"),
     LOCK("◆");
 
     fun label(strings: AppStrings): String = when (this) {
         HOME -> strings.tabHome
         SHIELDS -> strings.tabShields
+        BLOCKLISTS -> when (strings.langCode) {
+            "en" -> "Blocklists"
+            "ar" -> "قوائم الحظر"
+            else -> "Yasaklı Listeler"
+        }
         LOCK -> strings.tabLock
     }
 }
@@ -458,49 +473,152 @@ private fun HtbmDashboardScreen() {
     }
 
     val activeTab = DashboardTab.entries[selectedTabIndex]
+    val contentDirection = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val drawerScope = rememberCoroutineScope()
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            NavigationBar(containerColor = Color.White) {
-                DashboardTab.entries.forEachIndexed { index, tab ->
-                    NavigationBarItem(
-                        selected = selectedTabIndex == index,
-                        onClick = { selectedTabIndex = index },
-                        icon = { Text(tab.badgeGlyph, style = MaterialTheme.typography.titleMedium) },
-                        label = { Text(tab.label(strings)) }
-                    )
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+                CompositionLocalProvider(LocalLayoutDirection provides contentDirection) {
+                    ModalDrawerSheet(
+                        modifier = Modifier.width(280.dp),
+                        drawerContainerColor = Color.White
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 14.dp, vertical = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = "HTBM",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF0F172A),
+                                modifier = Modifier.padding(horizontal = 12.dp)
+                            )
+                            Text(
+                                text = strings.appSubtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF64748B),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            HorizontalDivider(color = Color(0xFFE2E8F0))
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            DashboardTab.entries.forEachIndexed { index, tab ->
+                                NavigationDrawerItem(
+                                    selected = selectedTabIndex == index,
+                                    onClick = {
+                                        selectedTabIndex = index
+                                        drawerScope.launch { drawerState.close() }
+                                    },
+                                    icon = { Text(tab.badgeGlyph, style = MaterialTheme.typography.titleMedium) },
+                                    label = { Text(tab.label(strings), fontWeight = FontWeight.Medium) },
+                                    colors = NavigationDrawerItemDefaults.colors(
+                                        selectedContainerColor = Color(0xFFE0F2FE),
+                                        selectedTextColor = Color(0xFF0369A1),
+                                        selectedIconColor = Color(0xFF0369A1),
+                                        unselectedContainerColor = Color.Transparent
+                                    )
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HorizontalDivider(color = Color(0xFFE2E8F0))
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            NavigationDrawerItem(
+                                selected = false,
+                                onClick = {
+                                    drawerScope.launch { drawerState.close() }
+                                    showSetupGuide = true
+                                },
+                                icon = { Text("?", style = MaterialTheme.typography.titleMedium) },
+                                label = { Text(l("Kurulum Rehberi", "Setup Guide", "دليل الإعداد")) },
+                                colors = NavigationDrawerItemDefaults.colors(
+                                    unselectedContainerColor = Color.Transparent
+                                )
+                            )
+                            NavigationDrawerItem(
+                                selected = false,
+                                onClick = {
+                                    drawerScope.launch { drawerState.close() }
+                                    showFeedbackDialog = true
+                                },
+                                icon = { Text("ⓘ", style = MaterialTheme.typography.titleMedium) },
+                                label = { Text(l("Geri Bildirim & Güvenlik", "Feedback & Security", "الملاحظات والأمان")) },
+                                colors = NavigationDrawerItemDefaults.colors(
+                                    unselectedContainerColor = Color.Transparent
+                                )
+                            )
+
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HorizontalDivider(color = Color(0xFFE2E8F0))
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            Text(
+                                text = l("Dil", "Language", "اللغة"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color(0xFF64748B),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState())
+                                    .padding(horizontal = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                AppLanguage.entries.forEach { lang ->
+                                    FilterChip(
+                                        selected = appLanguage == lang,
+                                        onClick = {
+                                            val oldDefault = prefs.motivationStatement
+                                            prefs.appLanguage = lang
+                                            appLanguage = lang
+                                            if (!prefs.hasCustomMotivationStatement() || motivationInput == oldDefault) {
+                                                motivationInput = prefs.motivationStatement
+                                            }
+                                            if (HtbmLocalVpnService.isRunning) {
+                                                HtbmLocalVpnService.start(context)
+                                            } else {
+                                                ShieldNotificationHelper.ensurePersistentNotification(context, forceUpdate = true)
+                                            }
+                                        },
+                                        label = { Text(lang.pillLabelFor(strings.langCode), style = MaterialTheme.typography.labelSmall) }
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            HeaderSection(
-                status = status,
-                lockState = lockState,
-                selectedLanguage = appLanguage,
-                onSelectLanguage = { lang ->
-                    val oldDefault = prefs.motivationStatement
-                    prefs.appLanguage = lang
-                    appLanguage = lang
-                    if (!prefs.hasCustomMotivationStatement() || motivationInput == oldDefault) {
-                        motivationInput = prefs.motivationStatement
-                    }
-                    if (HtbmLocalVpnService.isRunning) {
-                        HtbmLocalVpnService.start(context)
-                    } else {
-                        ShieldNotificationHelper.ensurePersistentNotification(context, forceUpdate = true)
-                    }
-                },
-                onOpenSetup = { selectedTabIndex = DashboardTab.LOCK.ordinal }
-            )
+            CompositionLocalProvider(LocalLayoutDirection provides contentDirection) {
+                Scaffold(
+                    containerColor = MaterialTheme.colorScheme.background
+                ) { innerPadding ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        HeaderSection(
+                            status = status,
+                            lockState = lockState,
+                            pageTitle = activeTab.label(strings),
+                            onOpenSetup = { selectedTabIndex = DashboardTab.LOCK.ordinal },
+                            onOpenDrawer = { drawerScope.launch { drawerState.open() } }
+                        )
 
             if (feedbackMessage != null) {
                 Surface(
@@ -658,6 +776,26 @@ private fun HtbmDashboardScreen() {
                         onToggleSettingsGuard = { settingsGuard = it; prefs.settingsGuardEnabled = it }
                     )
 
+                    BedtimeLockCard(
+                        schedule = bedtimeSchedule,
+                        strictLockActive = lockState.strictLockActive,
+                        onToggleEnabled = { enabled ->
+                            prefs.bedtimeLockEnabled = enabled
+                            bedtimeSchedule = prefs.currentBedtimeSchedule()
+                        },
+                        onSelectWindow = { startMin, endMin ->
+                            prefs.bedtimeStartMinute = startMin
+                            prefs.bedtimeEndMinute = endMin
+                            bedtimeSchedule = BedtimeSchedule(
+                                enabled = prefs.bedtimeLockEnabled,
+                                startMinuteOfDay = startMin,
+                                endMinuteOfDay = endMin
+                            )
+                        }
+                    )
+                }
+
+                DashboardTab.BLOCKLISTS -> {
                     BlockedChannelsCard(
                         channels = blockedChannels,
                         lockActive = lockState.strictLockActive,
@@ -756,24 +894,6 @@ private fun HtbmDashboardScreen() {
                             } else {
                                 feedbackMessage = strings.lockDeleteBlockedNote
                             }
-                        }
-                    )
-
-                    BedtimeLockCard(
-                        schedule = bedtimeSchedule,
-                        strictLockActive = lockState.strictLockActive,
-                        onToggleEnabled = { enabled ->
-                            prefs.bedtimeLockEnabled = enabled
-                            bedtimeSchedule = prefs.currentBedtimeSchedule()
-                        },
-                        onSelectWindow = { startMin, endMin ->
-                            prefs.bedtimeStartMinute = startMin
-                            prefs.bedtimeEndMinute = endMin
-                            bedtimeSchedule = BedtimeSchedule(
-                                enabled = prefs.bedtimeLockEnabled,
-                                startMinuteOfDay = startMin,
-                                endMinuteOfDay = endMin
-                            )
                         }
                     )
                 }
@@ -922,6 +1042,9 @@ private fun HtbmDashboardScreen() {
             }
 
             Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+            }
         }
     }
     }
@@ -931,9 +1054,9 @@ private fun HtbmDashboardScreen() {
 private fun HeaderSection(
     status: ShieldStatusSnapshot,
     lockState: LockState,
-    selectedLanguage: AppLanguage,
-    onSelectLanguage: (AppLanguage) -> Unit,
-    onOpenSetup: () -> Unit
+    pageTitle: String,
+    onOpenSetup: () -> Unit,
+    onOpenDrawer: () -> Unit
 ) {
     val strings = LocalAppStrings.current
     val activeLayers = listOf(
@@ -951,64 +1074,62 @@ private fun HeaderSection(
             Triple(Color(0xFFFEF3C7), Color(0xFF92400E), strings.setupPendingPill)
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text = "HTBM",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF0F172A)
-                )
-                Text(
-                    text = strings.appSubtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF64748B)
-                )
-            }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "HTBM · $pageTitle",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF0F172A)
+            )
+            Text(
+                text = strings.appSubtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color(0xFF64748B)
+            )
+        }
 
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             Surface(
                 onClick = onOpenSetup,
                 color = pillBg,
                 shape = CircleShape
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(8.dp)
+                            .size(7.dp)
                             .clip(CircleShape)
                             .background(pillText)
                     )
                     Text(
                         text = pillLabel,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = pillText
                     )
                 }
             }
-        }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AppLanguage.entries.forEach { lang ->
-                FilterChip(
-                    selected = selectedLanguage == lang,
-                    onClick = { onSelectLanguage(lang) },
-                    label = { Text(lang.pillLabelFor(strings.langCode), style = MaterialTheme.typography.labelMedium) }
+            IconButton(
+                onClick = onOpenDrawer,
+                modifier = Modifier.size(38.dp)
+            ) {
+                Text(
+                    text = "☰",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Color(0xFF0F172A)
                 )
             }
         }
